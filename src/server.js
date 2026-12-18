@@ -6,7 +6,7 @@ const host = "0.0.0.0";
 const port = Number(process.env.PORT) || 3001;
 const publicDirectory = path.join(__dirname, "..", "public");
 const pagePath = path.join(publicDirectory, "index.html");
-const backgroundPath = path.join(publicDirectory, "radio-kevin-background.jpg");
+const backgroundPath = path.join(publicDirectory, "radio-equalizer-background.jpg");
 const apiHost = "https://de1.api.radio-browser.info";
 const cache = new Map();
 const cacheDuration = 5 * 60 * 1000;
@@ -59,7 +59,7 @@ const server = http.createServer(async (request, response) => {
 
   const requestUrl = new URL(request.url, `http://${host}:${port}`);
 
-  if (requestUrl.pathname === "/radio-kevin-background.jpg") {
+  if (requestUrl.pathname === "/radio-equalizer-background.jpg") {
     try {
       const image = await readFile(backgroundPath);
       response.writeHead(200, {

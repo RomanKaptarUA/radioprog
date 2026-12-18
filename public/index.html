@@ -105,6 +105,33 @@
         width: 17px;
       }
 
+      .language-trigger {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        background: rgba(20, 23, 22, 0.82);
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .language-trigger:hover {
+        border-color: rgba(199, 255, 107, 0.42);
+        color: var(--lime);
+      }
+
+      .language-trigger svg {
+        width: 16px;
+      }
+
+      .language-trigger strong {
+        color: var(--white);
+        font-size: 12px;
+      }
+
       h2,
       p {
         margin-top: 0;
@@ -298,13 +325,16 @@
       .station-details {
         min-width: 0;
         flex: 1;
+        text-align: center;
       }
 
       .station-name {
         overflow: hidden;
         margin: 0 0 5px;
+        padding: 0;
         font-size: 13px;
         font-weight: 600;
+        text-align: center;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -314,6 +344,7 @@
         margin: 0;
         color: var(--muted);
         font-size: 11px;
+        text-align: center;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -483,6 +514,33 @@
         flex: 1;
       }
 
+      .player-action-column {
+        position: relative;
+        width: 220px;
+        height: 72px;
+        flex: 0 0 220px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+      }
+
+      .player-action-column .player-main-button {
+        position: absolute;
+        right: 0;
+        bottom: 13px;
+      }
+
+      .player-action-column .player-name {
+        position: absolute;
+        right: 0;
+        bottom: 66px;
+        width: 220px;
+        max-width: 220px;
+        margin: 0;
+        text-align: right;
+        white-space: nowrap;
+      }
+
       .player-name {
         overflow: hidden;
         margin: 0 0 4px;
@@ -645,22 +703,22 @@
           box-shadow: 0 0 0 3px #d3f36b17, 0 0 14px #d3f36b30;
         }
 
-        @keyframes heart-pop {
-          0% {
-            transform: scale(0.65);
-          }
-
-          70% {
-            transform: scale(1.2);
-          }
-
-          100% {
-            transform: scale(1);
-          }
-        }
-
         50% {
           box-shadow: 0 0 0 7px #d3f36b0d, 0 0 25px #d3f36b66;
+        }
+      }
+
+      @keyframes heart-pop {
+        0% {
+          transform: scale(0.65);
+        }
+
+        70% {
+          transform: scale(1.2);
+        }
+
+        100% {
+          transform: scale(1);
         }
       }
 
@@ -749,6 +807,17 @@
           height: 39px;
         }
 
+        .player-action-column {
+          width: 150px;
+          height: 72px;
+          flex-basis: 150px;
+        }
+
+        .player-action-column .player-name {
+          width: 150px;
+          max-width: 150px;
+        }
+
         .signal-meter {
           gap: 2px;
           padding: 0 4px;
@@ -761,6 +830,619 @@
         }
       }
 
+      .language-screen {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: rgba(10, 11, 9, 0.94);
+        backdrop-filter: blur(18px);
+      }
+
+      .language-screen[hidden] {
+        display: none;
+      }
+
+      .language-dialog {
+        width: min(720px, 100%);
+      }
+
+      .language-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 28px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .language-title {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 6vw, 44px);
+        line-height: 1.08;
+        text-align: center;
+      }
+
+      .language-subtitle {
+        margin: 0 0 24px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .language-grid {
+        max-height: 360px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        overflow-y: auto;
+        padding: 4px;
+      }
+
+      .language-option {
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: #f3f1e9;
+        cursor: pointer;
+        transition: 160ms ease;
+      }
+
+      .language-option:hover {
+        border-color: #69704f;
+        background: #202219;
+        transform: translateY(-1px);
+      }
+
+
+      .language-name {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      @media (max-width: 680px) {
+        .language-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .language-screen {
+          align-items: start;
+          overflow-y: auto;
+        }
+
+        .language-brand {
+          margin: 12px 0 22px;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .language-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      :root {
+        --bg: #080a0a;
+        --surface: rgba(20, 23, 22, 0.82);
+        --surface-solid: #141716;
+        --surface-hover: #1b201e;
+        --line: rgba(210, 228, 218, 0.11);
+        --line-strong: rgba(210, 228, 218, 0.18);
+        --muted: #98a39e;
+        --lime: #c7ff6b;
+        --lime-soft: rgba(199, 255, 107, 0.12);
+        --white: #f4f7f5;
+      }
+
+      body {
+        padding-bottom: 104px;
+        background:
+          radial-gradient(circle at 82% -10%, rgba(153, 206, 177, 0.09), transparent 28%),
+          linear-gradient(160deg, #0b0e0d 0%, #080a0a 55%, #0a0d0c 100%);
+      }
+
+      body::before {
+        background:
+          linear-gradient(180deg, rgba(8, 10, 10, 0.2), rgba(8, 10, 10, 0.92)),
+          url("/radio-equalizer-background.jpg") center / cover no-repeat;
+        filter: saturate(0.65) brightness(0.42);
+        opacity: 0.22;
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 48px));
+      }
+
+      .topbar {
+        height: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--lime);
+        box-shadow: 0 8px 28px rgba(199, 255, 107, 0.12);
+      }
+
+      .directory {
+        padding-top: 32px;
+      }
+
+      .directory-head {
+        grid-template-columns: minmax(0, 1fr) 260px;
+        margin-bottom: 22px;
+      }
+
+      .directory-head h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: clamp(26px, 3vw, 38px);
+        font-weight: 650;
+        letter-spacing: -1.5px;
+      }
+
+      #selected-country {
+        color: var(--muted);
+        font-weight: 450;
+      }
+
+      .country-picker {
+        height: 48px;
+        border-radius: 12px;
+        border-color: var(--line-strong);
+        background: var(--surface);
+        backdrop-filter: blur(16px);
+      }
+
+      .toolbar {
+        margin-bottom: 18px;
+      }
+
+      .filter-tabs {
+        border-radius: 12px;
+        border-color: var(--line);
+        background: rgba(17, 20, 19, 0.72);
+        backdrop-filter: blur(16px);
+      }
+
+      .filter-button {
+        min-height: 42px;
+        border-radius: 8px;
+      }
+
+      .filter-button[aria-pressed="true"] {
+        background: var(--lime);
+        color: #11150e;
+      }
+
+      .search {
+        height: 44px;
+        width: min(300px, 50%);
+        border-radius: 12px;
+        border-color: var(--line-strong);
+        background: var(--surface);
+      }
+
+      .station-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .station-card {
+        min-height: 88px;
+        padding: 12px;
+        border-radius: 12px;
+        border-color: var(--line);
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+      }
+
+      .station-card:hover,
+      .station-card.is-playing {
+        border-color: rgba(199, 255, 107, 0.42);
+        background: var(--surface-hover);
+      }
+
+      .station-logo {
+        width: 52px;
+        height: 52px;
+        border-radius: 10px;
+        border-color: var(--line-strong);
+        background: #202521;
+      }
+
+      .station-name {
+        margin-bottom: 7px;
+        font-size: 14px;
+      }
+
+      .station-meta {
+        font-size: 12px;
+      }
+
+      .icon-button,
+      .play-button {
+        border-radius: 10px;
+        border-color: var(--line-strong);
+      }
+
+      .icon-button {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+      }
+
+      .play-button {
+        min-width: 48px;
+        height: 38px;
+        justify-content: center;
+        padding: 0 10px;
+      }
+
+      .play-button.is-playing {
+        background: var(--lime);
+      }
+
+      .message {
+        min-height: 220px;
+        border-style: solid;
+        border-color: var(--line);
+        border-radius: 12px;
+        background: rgba(20, 23, 22, 0.58);
+      }
+
+      .retry-button {
+        border-radius: 10px;
+        border-color: var(--line-strong);
+        background: var(--lime);
+        color: #11150e;
+      }
+
+      .player {
+        bottom: 16px;
+        right: 24px;
+        left: 24px;
+        width: auto;
+        max-width: 1180px;
+        margin: 0 auto;
+        border: 1px solid var(--line-strong);
+        border-radius: 14px;
+        background: rgba(18, 21, 20, 0.94);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+        backdrop-filter: blur(20px);
+      }
+
+      .player-inner {
+        min-height: 72px;
+      }
+
+      .player-art {
+        border-radius: 9px;
+      }
+
+      .player-main-button {
+        border-radius: 12px;
+      }
+
+      .language-screen {
+        background:
+          radial-gradient(circle at 50% 20%, rgba(199, 255, 107, 0.07), transparent 25%),
+          rgba(8, 10, 10, 0.96);
+        backdrop-filter: blur(24px);
+      }
+
+      .language-dialog {
+        width: min(760px, 100%);
+      }
+
+      .language-brand {
+        margin-bottom: 22px;
+      }
+
+      .language-title,
+      .language-subtitle {
+        display: none;
+      }
+
+      .language-grid {
+        max-height: min(520px, 68vh);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 0;
+      }
+
+      .language-option {
+        min-height: 58px;
+        border-radius: 10px;
+        border-color: var(--line);
+        background: rgba(20, 23, 22, 0.86);
+      }
+
+      .language-option:hover {
+        border-color: rgba(199, 255, 107, 0.42);
+        background: #1a201d;
+      }
+
+
+      @media (max-width: 980px) {
+        .station-list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .language-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 680px) {
+        body {
+          padding-bottom: 96px;
+        }
+
+        .shell {
+          width: calc(100% - 32px);
+        }
+
+        .topbar {
+          height: 68px;
+        }
+
+        .directory {
+          padding-top: 22px;
+        }
+
+        .directory-head {
+          grid-template-columns: 1fr;
+          margin-bottom: 16px;
+        }
+
+        .directory-head h2 {
+          font-size: 24px;
+        }
+
+        .country-picker {
+          width: 100%;
+        }
+
+        .toolbar {
+          gap: 10px;
+        }
+
+        .search {
+          width: 100%;
+          max-width: none;
+        }
+
+        .station-list {
+          grid-template-columns: 1fr;
+        }
+
+        .station-card {
+          min-height: 96px;
+        }
+
+        .player {
+          right: 8px;
+          bottom: 8px;
+          left: 8px;
+          border-radius: 12px;
+        }
+
+        .language-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .language-screen {
+          align-items: start;
+          padding: 20px 16px;
+        }
+
+        .language-brand {
+          margin: 8px 0 18px;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .language-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      :root {
+        --bg: #070b12;
+        --surface: rgba(13, 20, 31, 0.92);
+        --surface-solid: #0d141f;
+        --surface-hover: #111e2b;
+        --line: rgba(157, 190, 216, 0.13);
+        --line-strong: rgba(157, 190, 216, 0.22);
+        --muted: #91a1af;
+        --lime: #78dcff;
+        --lime-soft: rgba(120, 220, 255, 0.11);
+        --white: #edf5f8;
+      }
+
+      body {
+        background:
+          radial-gradient(ellipse at 50% -20%, rgba(69, 156, 201, 0.16), transparent 38%),
+          linear-gradient(145deg, #080c14 0%, #05070c 48%, #09101a 100%);
+      }
+
+      body::before {
+        background:
+          linear-gradient(180deg, rgba(5, 8, 13, 0.18), rgba(5, 8, 13, 0.94)),
+          url("/radio-equalizer-background.jpg") center / cover no-repeat;
+        filter: saturate(0.45) hue-rotate(145deg) brightness(0.42);
+        opacity: 0.2;
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #78dcff;
+        outline-offset: 3px;
+      }
+
+      .topbar {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand-mark {
+        background: linear-gradient(135deg, #dce8ef 0%, #889ba8 100%) !important;
+        color: #111821 !important;
+        box-shadow: 0 8px 28px rgba(169, 191, 205, 0.12);
+      }
+
+
+      .language-trigger {
+        background: rgba(13, 20, 31, 0.92);
+      }
+
+      .language-trigger:hover {
+        border-color: rgba(120, 220, 255, 0.48);
+      }
+
+      .directory-head h2,
+      .directory {
+        position: relative;
+      }
+
+      .country-picker,
+      .filter-tabs,
+      .search,
+      .station-card,
+      .message,
+      .player,
+      .language-option,
+      .language-search {
+        border-color: var(--line-strong);
+        background: var(--surface);
+      }
+
+      .filter-button[aria-pressed="true"] {
+        background: #78dcff;
+        color: #071018;
+      }
+
+      .station-card {
+        border-radius: 10px;
+      }
+
+      .station-card:hover,
+      .station-card.is-playing {
+        border-color: rgba(120, 220, 255, 0.42);
+        background: #101d29;
+      }
+
+      .station-logo,
+      .player-art {
+        background: linear-gradient(145deg, #172738, #0d151e);
+        border-color: var(--line-strong);
+      }
+
+      .icon-button,
+      .play-button,
+      .retry-button,
+      .player-main-button {
+        border-color: rgba(120, 220, 255, 0.22);
+      }
+
+      .play-button.is-playing,
+      .retry-button,
+      .player-main-button {
+        background: #78dcff;
+        color: #071018;
+      }
+
+      .player {
+        border-radius: 12px;
+        background: rgba(10, 16, 25, 0.94);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+      }
+
+      .language-screen {
+        background:
+          radial-gradient(ellipse at 50% -5%, rgba(82, 174, 221, 0.13), transparent 34%),
+          linear-gradient(145deg, rgba(7, 11, 18, 0.98), rgba(5, 7, 12, 0.98));
+      }
+
+      .language-dialog {
+        width: min(1120px, 100%);
+      }
+
+      .language-brand {
+        margin-bottom: 16px;
+      }
+
+      .language-grid {
+        max-height: none;
+        height: auto;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        overflow: visible;
+        padding: 0;
+      }
+
+      .language-option {
+        min-height: 72px;
+        border-radius: 10px;
+        background: rgba(13, 20, 31, 0.94);
+      }
+
+      .language-option:hover {
+        border-color: rgba(120, 220, 255, 0.48);
+        background: #111d29;
+      }
+
+
+      @media (max-width: 980px) {
+        .language-dialog {
+          width: min(760px, 100%);
+        }
+
+        .language-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 680px) {
+        .language-screen {
+          align-content: start;
+          overflow-y: auto;
+          padding: 16px;
+        }
+
+        .language-brand {
+          margin: 6px 0 14px;
+        }
+
+        .language-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          max-height: calc(100dvh - 150px);
+          overflow-y: auto;
+          padding-right: 4px;
+        }
+
+        .language-option {
+          min-height: 64px;
+        }
+
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -771,25 +1453,467 @@
           animation-iteration-count: 1 !important;
         }
       }
+      @property --orbit-angle {
+        syntax: "<angle>";
+        initial-value: 0deg;
+        inherits: false;
+      }
+
+      :root {
+        --bg: #090a0c;
+        --surface: rgba(22, 24, 27, 0.88);
+        --surface-strong: #17191c;
+        --surface-hover: #202329;
+        --line: rgba(218, 226, 231, 0.11);
+        --line-strong: rgba(218, 226, 231, 0.21);
+        --text: #f2f4f3;
+        --muted: #969fa2;
+        --signal: #ff5d45;
+        --signal-soft: rgba(255, 93, 69, 0.12);
+        --ice: #b9d8e8;
+      }
+
+      body {
+        overflow-x: hidden;
+        background:
+          radial-gradient(circle at 82% 8%, rgba(185, 216, 232, 0.07), transparent 24rem),
+          radial-gradient(circle at 12% 76%, rgba(255, 93, 69, 0.055), transparent 22rem),
+          linear-gradient(145deg, #090a0c 0%, #0d0f11 58%, #08090b 100%);
+      }
+
+      body::before {
+        background:
+          linear-gradient(rgba(9, 10, 12, 0.82), rgba(9, 10, 12, 0.96)),
+          url("/radio-equalizer-background.jpg") center / cover no-repeat;
+        filter: grayscale(1) contrast(1.12);
+        opacity: 0.19;
+      }
+
+      body::after {
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: linear-gradient(to bottom, transparent 4%, black 46%, transparent 96%);
+        pointer-events: none;
+        content: "";
+      }
+
+      .topbar {
+        height: 72px;
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) 260px;
+        align-items: center;
+        gap: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar > .brand {
+        justify-self: center;
+      }
+
+      .top-search {
+        width: 260px;
+        height: 42px;
+        margin: 0;
+      }
+
+      .brand {
+        font-family: "Aptos Display", "Segoe UI Variable", "Segoe UI", sans-serif;
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+
+      .brand-mark {
+        position: relative;
+        width: 52px;
+        height: 52px;
+        border: 0;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at center, #ecebe6 0 3%, #7c4a43 3.5% 7%, transparent 7.5%),
+          radial-gradient(circle at center, #b63d31 0 26%, transparent 26.5%),
+          repeating-radial-gradient(circle at center, #111216 0 2px, #24262a 2.5px 3.5px, #090a0c 4px 5.5px) !important;
+        box-shadow:
+          inset 8px 8px 12px rgba(255, 255, 255, 0.025),
+          0 8px 22px rgba(0, 0, 0, 0.32);
+        isolation: isolate;
+      }
+
+      .brand-mark::before {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        border-radius: 50%;
+        background:
+          linear-gradient(128deg, transparent 42%, rgba(255, 255, 255, 0.14) 43%, transparent 44%),
+          linear-gradient(28deg, transparent 47%, rgba(255, 255, 255, 0.06) 48%, transparent 49%);
+        content: "";
+      }
+
+      .brand-mark::after {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #f1eee7;
+        box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.18);
+        content: "";
+      }
+
+      .language-trigger {
+        width: 42px;
+        height: 42px;
+        justify-content: center;
+        padding: 0;
+        border-radius: 50%;
+        border-color: var(--line-strong);
+        background: var(--surface);
+        transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+      }
+
+      .language-trigger:hover {
+        border-color: var(--signal);
+        background: var(--signal-soft);
+        transform: rotate(12deg);
+      }
+
+      .directory {
+        padding-top: 34px;
+        animation: page-enter 700ms cubic-bezier(.2,.75,.25,1) both;
+      }
+
+      .directory-head h2 {
+        font-family: "Aptos Display", "Segoe UI Variable", "Segoe UI", sans-serif;
+        font-size: clamp(28px, 3.5vw, 44px);
+        font-weight: 620;
+        letter-spacing: -1.5px;
+      }
+
+      #selected-country {
+        color: var(--ice);
+      }
+
+      .country-picker,
+      .filter-tabs,
+      .search {
+        border-color: var(--line);
+        background: var(--surface);
+        backdrop-filter: blur(18px);
+      }
+
+      .country-picker {
+        border-radius: 12px;
+      }
+
+      .country-picker svg,
+      .search svg {
+        color: var(--signal);
+      }
+
+      .filter-tabs {
+        border-radius: 12px;
+      }
+
+      .filter-button {
+        border-radius: 8px;
+        transition: 180ms ease;
+      }
+
+      .filter-button[aria-pressed="true"] {
+        background: var(--signal) !important;
+        color: #17100e !important;
+        box-shadow: 0 8px 24px rgba(255, 93, 69, 0.14);
+      }
+
+      .search {
+        border-radius: 12px;
+      }
+
+      .station-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        perspective: 800px;
+      }
+
+      .station-card {
+        min-height: 92px;
+        border-radius: 12px;
+        border-color: var(--line);
+        background: var(--surface);
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.018);
+        backdrop-filter: blur(16px);
+        animation: card-orbit 620ms cubic-bezier(.2,.75,.25,1) both;
+      }
+
+      .station-card:hover,
+      .station-card.is-playing {
+        border-color: rgba(255, 93, 69, 0.44);
+        background: var(--surface-hover);
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.04);
+        transform: translateY(-4px);
+      }
+
+      .station-card.is-playing {
+        animation: playing-card 2.4s ease-in-out infinite;
+      }
+
+      .station-logo,
+      .player-art {
+        border-radius: 10px;
+        border-color: var(--line-strong);
+        background: linear-gradient(145deg, #25292d, #131518);
+      }
+
+      .station-actions .icon-button,
+      .station-actions .play-button {
+        border-color: var(--line-strong);
+      }
+
+      .icon-button:hover,
+      .icon-button.is-favorite,
+      .play-button:hover {
+        color: var(--signal);
+        border-color: rgba(255, 93, 69, 0.48);
+      }
+
+      .play-button.is-playing,
+      .retry-button,
+      .player-main-button {
+        background: var(--signal) !important;
+        color: #17100e !important;
+      }
+
+      .player {
+        bottom: 14px;
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        background: rgba(14, 16, 18, 0.94);
+        box-shadow: 0 20px 54px rgba(0, 0, 0, 0.46);
+        backdrop-filter: blur(24px);
+      }
+
+      .player-main-button.is-playing {
+        box-shadow: 0 0 0 6px var(--signal-soft), 0 0 28px rgba(255, 93, 69, 0.36);
+      }
+
+      .signal-meter.is-playing span {
+        background: var(--signal);
+      }
+
+      .volume {
+        accent-color: var(--signal);
+      }
+
+      .language-screen {
+        background:
+          radial-gradient(circle at 50% 0%, rgba(185, 216, 232, 0.09), transparent 28rem),
+          linear-gradient(145deg, rgba(9, 10, 12, 0.98), rgba(12, 14, 16, 0.98));
+      }
+
+      .language-screen::before,
+      .language-screen::after {
+        position: absolute;
+        border: 1px solid rgba(185, 216, 232, 0.055);
+        border-radius: 50%;
+        pointer-events: none;
+        content: "";
+      }
+
+      .language-screen::before {
+        width: 520px;
+        height: 520px;
+        animation: orbit-float 12s ease-in-out infinite;
+      }
+
+      .language-screen::after {
+        width: 760px;
+        height: 760px;
+        animation: orbit-float 18s ease-in-out infinite reverse;
+      }
+
+      .language-dialog {
+        position: relative;
+        z-index: 1;
+        width: min(1120px, 100%);
+      }
+
+      .language-brand {
+        margin-bottom: 22px;
+        animation: brand-enter 700ms cubic-bezier(.2,.75,.25,1) both;
+      }
+
+      .language-grid {
+        max-height: none;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        overflow: visible;
+      }
+
+      .language-option {
+        position: relative;
+        min-height: 74px;
+        justify-content: center;
+        padding: 12px 18px;
+        border-radius: 12px;
+        border-color: var(--line);
+        background: rgba(24, 26, 29, 0.82);
+        text-align: center;
+        backdrop-filter: blur(14px);
+        overflow: hidden;
+        animation: language-enter 480ms cubic-bezier(.2,.75,.25,1) both;
+        transition: 220ms cubic-bezier(.2,.75,.25,1);
+      }
+
+      .language-option::after {
+        position: absolute;
+        right: 18px;
+        bottom: 0;
+        left: 18px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--signal), transparent);
+        opacity: 0;
+        transform: scaleX(.2);
+        transition: 220ms ease;
+        content: "";
+      }
+
+      .language-option:hover {
+        border-color: rgba(255, 93, 69, 0.48);
+        background: var(--surface-hover);
+        transform: translateY(-3px) scale(1.012);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+      }
+
+      .language-option:hover::after {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+
+      .language-name {
+        width: 100%;
+        text-align: center;
+      }
+
+      .language-option:nth-child(5n + 2) { animation-delay: 35ms; }
+      .language-option:nth-child(5n + 3) { animation-delay: 70ms; }
+      .language-option:nth-child(5n + 4) { animation-delay: 105ms; }
+      .language-option:nth-child(5n + 5) { animation-delay: 140ms; }
+
+      @keyframes page-enter {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes brand-enter {
+        from { opacity: 0; transform: scale(.94); filter: blur(8px); }
+        to { opacity: 1; transform: scale(1); filter: blur(0); }
+      }
+
+      @keyframes language-enter {
+        from { opacity: 0; transform: translateY(18px) scale(.96); filter: blur(5px); }
+        to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      }
+
+      @keyframes card-orbit {
+        from { opacity: 0; transform: translateY(14px) rotateX(5deg); }
+        to { opacity: 1; transform: translateY(0) rotateX(0); }
+      }
+
+      @keyframes playing-card {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 93, 69, 0); }
+        50% { box-shadow: 0 0 24px rgba(255, 93, 69, 0.09); }
+      }
+
+      @keyframes orbit-float {
+        0%, 100% { transform: translate3d(-8px, 4px, 0) scale(.96) rotate(-2deg); }
+        50% { transform: translate3d(10px, -8px, 0) scale(1.03) rotate(3deg); }
+      }
+
+      @media (max-width: 980px) {
+        .station-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .language-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 680px) {
+        .topbar { height: 68px; }
+
+        .topbar {
+          grid-template-columns: 42px minmax(0, 1fr) minmax(140px, 210px);
+          gap: 8px;
+        }
+
+        .topbar > .brand {
+          justify-self: center;
+        }
+
+        .topbar > .brand .brand-mark {
+          display: none;
+        }
+
+        .top-search {
+          width: 100%;
+        }
+        .directory { padding-top: 22px; }
+        .directory-head h2 { font-size: 25px; }
+        .station-list { grid-template-columns: 1fr; }
+        .language-screen { align-content: start; }
+        .language-screen::before { width: 340px; height: 340px; }
+        .language-screen::after { width: 480px; height: 480px; }
+        .language-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          max-height: calc(100dvh - 150px);
+          overflow-y: auto;
+          padding: 2px 4px 18px;
+        }
+        .language-option { min-height: 62px; }
+        .player { right: 8px; bottom: 8px; left: 8px; }
+      }
+
+      @media (max-width: 380px) {
+        .language-grid { grid-template-columns: 1fr; }
+      }
+
     </style>
   </head>
   <body>
+    <section class="language-screen" id="language-screen" role="dialog" aria-modal="true" aria-labelledby="language-title">
+      <div class="language-dialog">
+        <div class="language-brand" aria-hidden="true">
+          <span class="brand-mark" aria-hidden="true"></span>
+          radio Kevin
+        </div>
+        <h1 class="language-title" id="language-title" hidden></h1>
+        <p class="language-subtitle" hidden></p>
+        <div class="language-grid" id="language-grid"></div>
+      </div>
+    </section>
+
     <header class="shell topbar">
+      <button class="language-trigger" id="language-trigger" type="button" aria-label="Change language">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
+        </svg>
+      </button>
       <a class="brand" href="#" aria-label="Radio Kevin — на головну" data-i18n-aria="brandHome">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 10a10 10 0 0 1 14 0M8 13a6 6 0 0 1 8 0m-5 4a2 2 0 0 1 2 0" />
-            <circle cx="12" cy="20" r="1" fill="currentColor" stroke="none" />
-          </svg>
-        </span>
+        <span class="brand-mark" aria-hidden="true"></span>
         radio Kevin
       </a>
+      <label class="search top-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <input id="top-station-search" type="search" placeholder="Знайти станцію…" data-i18n-placeholder="searchStation" autocomplete="off" />
+      </label>
     </header>
 
     <main>
       <section class="shell directory" aria-labelledby="directory-title">
         <div class="directory-head">
-          <h2 id="directory-title"><span data-i18n="stations">Радіостанції</span> · <span id="selected-country">Європа та Азія</span></h2>
+          <h2 id="directory-title"><span id="selected-country">Європа та Азія</span></h2>
           <label class="country-picker">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
@@ -806,13 +1930,6 @@
             <button class="filter-button" type="button" data-filter="all" aria-pressed="true" data-i18n="allStations">Усі станції</button>
             <button class="filter-button" type="button" data-filter="favorites" aria-pressed="false" data-i18n="favorites">Обрані</button>
           </div>
-          <label class="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-              <circle cx="10.8" cy="10.8" r="6.8" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
-            <input id="station-search" type="search" placeholder="Знайти станцію…" data-i18n-placeholder="searchStation" autocomplete="off" />
-          </label>
         </div>
 
         <div class="station-list" id="station-list" aria-live="polite"></div>
@@ -827,7 +1944,6 @@
       <div class="shell player-inner">
         <div class="player-art" id="player-art" aria-hidden="true">RA</div>
         <div class="player-info">
-          <p class="player-name" id="player-name" data-i18n="pickStation">Обери станцію, щоб почати слухати</p>
           <p class="player-status" id="player-status" data-i18n="liveEuropeAsia">Прямий ефір · Європа та Азія</p>
         </div>
         <div class="signal-meter" id="signal-meter" role="img" aria-label="Стан ефіру" data-i18n-aria="broadcastStatus" aria-live="polite">
@@ -839,9 +1955,12 @@
           </svg>
           <input class="volume" id="volume" type="range" min="0" max="1" step="0.01" value="0.8" />
         </label>
-        <button class="player-main-button" id="player-toggle" type="button" aria-label="Відтворити" data-i18n-aria="play" disabled>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-        </button>
+        <div class="player-action-column">
+          <p class="player-name" id="player-name" data-i18n="pickStation">Обери станцію, щоб почати слухати</p>
+          <button class="player-main-button" id="player-toggle" type="button" aria-label="Відтворити" data-i18n-aria="play" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+          </button>
+        </div>
       </div>
       <audio id="audio-player" preload="none"></audio>
     </footer>
@@ -853,7 +1972,7 @@
       const message = document.querySelector("#message");
       const messageText = document.querySelector("#message-text");
       const retryButton = document.querySelector("#retry-button");
-      const searchInput = document.querySelector("#station-search");
+      const searchInput = document.querySelector("#top-station-search");
       const audio = document.querySelector("#audio-player");
       const playerName = document.querySelector("#player-name");
       const playerStatus = document.querySelector("#player-status");
@@ -864,6 +1983,8 @@
       const favoriteKey = "radio-kevin-favorites";
       const translations = {
         uk: {
+          languageTitle: "Оберіть свою мову",
+          languageSubtitle: "Радіостанції з’являться для країни обраної мови",
           brandHome: "Radio Kevin — на головну",
           chooseCountry: "Вибери країну",
           loadingCountries: "Завантажую країни…",
@@ -909,6 +2030,8 @@
           liveStatus: (country) => `НАЖИВО${country ? ` · ${country}` : ""}`,
         },
         en: {
+          languageTitle: "Choose your language",
+          languageSubtitle: "Radio stations will open for the country of that language",
           brandHome: "Radio Kevin — home",
           chooseCountry: "Choose a country",
           loadingCountries: "Loading countries…",
@@ -963,6 +2086,28 @@
         RS: "sr", RU: "ru", SE: "sv", SI: "sl", SK: "sk", UA: "uk", VA: "it",
         XK: "sq", GE: "ka", TR: "tr", AZ: "az",
       };
+      const languageOptions = [
+        ["uk", "Українська"], ["en", "English"], ["de", "Deutsch"],
+        ["fr", "Français"], ["es", "Español"], ["it", "Italiano"],
+        ["pl", "Polski"], ["pt", "Português"], ["nl", "Nederlands"],
+        ["ro", "Română"], ["ru", "Русский"], ["cs", "Čeština"],
+        ["sk", "Slovenčina"], ["sl", "Slovenščina"], ["hr", "Hrvatski"],
+        ["bs", "Bosanski"], ["sr", "Srpski"], ["mk", "Македонски"],
+        ["bg", "Български"], ["el", "Ελληνικά"], ["tr", "Türkçe"],
+        ["az", "Azərbaycan dili"], ["ka", "ქართული"], ["be", "Беларуская"],
+        ["lt", "Lietuvių"], ["lv", "Latviešu"], ["et", "Eesti"],
+        ["fi", "Suomi"], ["sv", "Svenska"], ["nb", "Norsk"],
+        ["da", "Dansk"], ["is", "Íslenska"], ["sq", "Shqip"],
+        ["mt", "Malti"], ["lb", "Lëtzebuergesch"],
+      ];
+      const languageCountries = {
+        uk: "UA", en: "GB", de: "DE", fr: "FR", es: "ES", it: "IT",
+        pl: "PL", pt: "PT", nl: "NL", ro: "RO", ru: "RU", cs: "CZ",
+        sk: "SK", sl: "SI", hr: "HR", bs: "BA", sr: "RS", mk: "MK",
+        bg: "BG", el: "GR", tr: "TR", az: "AZ", ka: "GE", be: "BY",
+        lt: "LT", lv: "LV", et: "EE", fi: "FI", sv: "SE", nb: "NO",
+        da: "DK", is: "IS", sq: "AL", mt: "MT", lb: "LU",
+      };
       const localizedLabels = {
         sq: { stations: "Stacione radio", chooseCountry: "Zgjidhni një shtet", loadingCountries: "Duke ngarkuar shtetet…", loadingStations: "Duke ngarkuar stacionet…", searching: "Duke kërkuar stacione radio…", stationFilters: "Filtro stacionet", allStations: "Të gjitha", favorites: "Të preferuarat", searchStation: "Kërko stacione…", tryAgain: "Provo përsëri", audioPlayer: "Riprodhuesi audio", pickStation: "Zgjidhni një stacion për të dëgjuar", liveEuropeAsia: "Radio drejtpërdrejt", broadcastStatus: "Statusi i transmetimit", volume: "Volumi", play: "Luaj", pause: "Pauzë", live: "DREJTPËRDREJT" },
         de: { stations: "Radiosender", chooseCountry: "Land auswählen", loadingCountries: "Länder werden geladen…", loadingStations: "Sender werden geladen…", searching: "Radiosender werden gesucht…", stationFilters: "Sender filtern", allStations: "Alle Sender", favorites: "Favoriten", searchStation: "Sender suchen…", tryAgain: "Erneut versuchen", audioPlayer: "Audioplayer", pickStation: "Sender zum Anhören auswählen", liveEuropeAsia: "Live-Radio", broadcastStatus: "Sendestatus", volume: "Lautstärke", play: "Abspielen", pause: "Pause", live: "LIVE" },
@@ -1013,6 +2158,9 @@
       } catch (error) {
         console.error("Could not migrate the saved favorites:", error);
       }
+      const languageScreen = document.querySelector("#language-screen");
+      const languageGrid = document.querySelector("#language-grid");
+      const languageTrigger = document.querySelector("#language-trigger");
       let countries = [];
       let stations = [];
       let activeFilter = "all";
@@ -1205,11 +2353,14 @@
             countrySelect.append(option);
           }
 
-          const preferredCountry = countries.find((country) => country.iso_3166_1 === "UA");
+          const preferredCode = languageCountries[currentLanguage] || "GB";
+          const preferredCountry = countries.find((country) => country.iso_3166_1 === preferredCode);
           if (preferredCountry) {
             countrySelect.value = preferredCountry.iso_3166_1;
+          } else if (countries[0]) {
+            countrySelect.value = countries[0].iso_3166_1;
           }
-          setLanguage(getCountryLanguage(countrySelect.value));
+          applyLanguage();
           countrySelect.disabled = countries.length === 0;
           if (countries.length === 0) {
             showTranslatedMessage("noCountries", true);
@@ -1487,8 +2638,45 @@
         }
       });
 
+      function renderLanguageOptions(query = "") {
+        languageGrid.replaceChildren();
+        const normalizedQuery = query.trim().toLocaleLowerCase();
+        const visibleLanguages = languageOptions.filter(([language, name]) =>
+          !normalizedQuery ||
+          language.toLocaleLowerCase().includes(normalizedQuery) ||
+          name.toLocaleLowerCase().includes(normalizedQuery)
+        );
+        for (const [language, name] of visibleLanguages) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "language-option";
+          button.innerHTML = `<span class="language-name"></span>`;
+          button.querySelector(".language-name").textContent = name;
+          button.addEventListener("click", () => chooseLanguage(language));
+          languageGrid.append(button);
+        }
+      }
+
+      async function chooseLanguage(language) {
+        localStorage.setItem("radio-kevin-language", language);
+        setLanguage(language);
+        languageScreen.hidden = true;
+        await loadCountries();
+      }
+
       applyLanguage();
-      loadCountries();
+      renderLanguageOptions();
+      languageTrigger.addEventListener("click", () => {
+        renderLanguageOptions();
+        languageScreen.hidden = false;
+      });
+
+      const savedLanguage = localStorage.getItem("radio-kevin-language");
+      if (savedLanguage && languageCountries[savedLanguage]) {
+        setLanguage(savedLanguage);
+        void loadCountries();
+      }
+      languageScreen.hidden = false;
     </script>
   </body>
 </html>
