@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Слухайте наживо радіостанції Європи та України."
+      content="Listen live to radio stations from Ukraine and across Europe."
     />
     <meta name="theme-color" content="#0a0614" />
-    <title>Radio Kevin — радіо Європи та України наживо</title>
+    <title>Radio Kevin — Radio stations</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Unbounded:wght@500..700&display=swap" rel="stylesheet" />
@@ -183,7 +183,7 @@
 
       .hero {
         position: relative;
-        min-height: 430px;
+        min-height: 360px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -199,21 +199,14 @@
         animation: rise 700ms both;
       }
 
-      .country-title {
-        margin-bottom: 28px;
-        font-family: var(--display);
-        font-size: clamp(34px, 5.6vw, 68px);
-        font-weight: 600;
-        line-height: 1.12;
-        letter-spacing: -0.035em;
-        overflow-wrap: break-word;
-        text-wrap: balance;
-      }
-
-      .country-title em {
-        color: var(--violet-light);
-        font-style: normal;
-        text-shadow: 0 0 44px rgba(139, 92, 246, 0.9);
+      /* Заголовок лише для програм читання з екрана */
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
 
       .search {
@@ -460,7 +453,7 @@
       }
 
       .country-name,
-      .country-english {
+      .country-native {
         display: block;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -472,7 +465,7 @@
         font-weight: 700;
       }
 
-      .country-english {
+      .country-native {
         margin-top: 2px;
         color: var(--muted);
         font-size: 12.5px;
@@ -1010,7 +1003,7 @@
         }
 
         .hero {
-          min-height: 390px;
+          min-height: 320px;
           padding-bottom: 28px;
         }
 
@@ -1023,10 +1016,6 @@
 
         .tonearm {
           display: none;
-        }
-
-        .country-title {
-          margin-bottom: 20px;
         }
 
         .country-option {
@@ -1189,12 +1178,12 @@
           </svg>
         </div>
         <div class="hero-copy">
-          <h1 class="country-title" id="country-title">Вибери <em>країну</em></h1>
+          <h1 class="visually-hidden" id="country-title" data-i18n="chooseCountry">Choose a country</h1>
           <label class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" />
             </svg>
-            <input id="country-search" type="search" placeholder="Вибери країну" data-i18n-placeholder="chooseCountry" data-i18n-aria="chooseCountry" autocomplete="off" />
+            <input id="country-search" type="search" aria-label="Choose a country" data-i18n-aria="chooseCountry" autocomplete="off" />
           </label>
         </div>
       </div>
@@ -1436,7 +1425,7 @@
         tr: { stations: "Radyo istasyonları", chooseCountry: "Bir ülke seçin", loadingCountries: "Ülkeler yükleniyor…", loadingStations: "İstasyonlar yükleniyor…", searching: "Radyo istasyonları aranıyor…", stationFilters: "İstasyonları filtrele", allStations: "Tüm istasyonlar", favorites: "Favoriler", searchStation: "İstasyon ara…", tryAgain: "Tekrar dene", audioPlayer: "Ses oynatıcı", pickStation: "Dinlemek için bir istasyon seçin", liveEuropeAsia: "Canlı radyo", broadcastStatus: "Yayın durumu", volume: "Ses düzeyi", play: "Oynat", pause: "Duraklat", live: "CANLI" },
         az: { stations: "Radio stansiyaları", chooseCountry: "Ölkə seçin", loadingCountries: "Ölkələr yüklənir…", loadingStations: "Stansiyalar yüklənir…", searching: "Radio stansiyaları axtarılır…", stationFilters: "Stansiyaları filtrlə", allStations: "Bütün stansiyalar", favorites: "Sevimlilər", searchStation: "Stansiyalarda axtar…", tryAgain: "Yenidən cəhd et", audioPlayer: "Audio pleyer", pickStation: "Dinləmək üçün stansiya seçin", liveEuropeAsia: "Canlı radio", broadcastStatus: "Yayımın vəziyyəti", volume: "Səs səviyyəsi", play: "Oynat", pause: "Fasilə", live: "CANLI" },
       };
-      let currentLanguage = "uk";
+      let currentLanguage = "en";
       let pendingMessage = null;
       let playerStatusKey = "liveEuropeAsia";
       let playerStatusArgs = [];
@@ -1455,7 +1444,6 @@
       const countryStatus = document.querySelector("#country-status");
       const countryRetry = document.querySelector("#country-retry");
       const countryTrigger = document.querySelector("#country-trigger");
-      const countryTitle = document.querySelector("#country-title");
       const countrySearch = document.querySelector("#country-search");
       const selectedFlag = document.querySelector("#selected-flag");
       const dial = document.querySelector("#dial");
@@ -1502,10 +1490,10 @@
         try {
           const englishName = new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode);
           const nativeName = new Intl.DisplayNames(
-            [getCountryLanguage(countryCode)],
+            [getCountryLanguage(countryCode), "en"],
             { type: "region" },
           ).of(countryCode);
-          if (englishName && nativeName) {
+          if (englishName && nativeName && englishName !== nativeName) {
             return `${englishName} (${nativeName})`;
           }
           return englishName || country.name;
@@ -1518,14 +1506,6 @@
         playerStatusKey = key;
         playerStatusArgs = args;
         playerStatus.textContent = t(key, ...args);
-      }
-
-      function renderCountryTitle() {
-        // Останнє слово заголовка підсвічуємо, якою б мовою він не був.
-        const words = t("chooseCountry").split(" ");
-        const accent = document.createElement("em");
-        accent.textContent = words.pop();
-        countryTitle.replaceChildren(words.length ? `${words.join(" ")} ` : "", accent);
       }
 
       function applyLanguage() {
@@ -1547,7 +1527,6 @@
         playerName.textContent = activeStation
           ? activeStation.name || t("unknownStation")
           : t("pickStation");
-        renderCountryTitle();
         setPlayerStatus(playerStatusKey, ...playerStatusArgs);
         renderCountryOptions();
         if (stations.length > 0) {
@@ -1605,7 +1584,7 @@
 
       function getCountryName(country) {
         try {
-          return new Intl.DisplayNames([currentLanguage], { type: "region" }).of(country.iso_3166_1) || country.name;
+          return new Intl.DisplayNames([currentLanguage, "en"], { type: "region" }).of(country.iso_3166_1) || country.name;
         } catch {
           return country.name;
         }
@@ -1959,7 +1938,7 @@
 
       function getRegionName(country, language) {
         try {
-          return new Intl.DisplayNames([language], { type: "region" }).of(country.iso_3166_1) || country.name;
+          return new Intl.DisplayNames([language, "en"], { type: "region" }).of(country.iso_3166_1) || country.name;
         } catch {
           return country.name;
         }
@@ -1988,13 +1967,13 @@
           names.className = "country-names";
           const name = document.createElement("span");
           name.className = "country-name";
-          name.textContent = nativeName;
+          name.textContent = englishName;
           names.append(name);
           if (englishName !== nativeName) {
-            const english = document.createElement("span");
-            english.className = "country-english";
-            english.textContent = englishName;
-            names.append(english);
+            const native = document.createElement("span");
+            native.className = "country-native";
+            native.textContent = nativeName;
+            names.append(native);
           }
 
           const bars = document.createElement("span");
@@ -2026,11 +2005,6 @@
 
       function chooseCountry(countryCode) {
         const language = getCountryLanguage(countryCode);
-        try {
-          localStorage.setItem("radio-kevin-language", language);
-        } catch (error) {
-          console.error("Не вдалося зберегти мову:", error);
-        }
         countrySelect.value = countryCode;
         searchInput.value = "";
         stations = [];
@@ -2056,13 +2030,8 @@
       });
       countryRetry.addEventListener("click", loadCountries);
 
-      let savedLanguage = null;
-      try {
-        savedLanguage = localStorage.getItem("radio-kevin-language");
-      } catch (error) {
-        console.error("Не вдалося прочитати мову:", error);
-      }
-      setLanguage(Object.values(countryLanguages).includes(savedLanguage) ? savedLanguage : "uk");
+      // Старт завжди англійською; після вибору країни вмикається її мова.
+      setLanguage("en");
       void loadCountries();
 
       // Світлова пляма на картці під курсором.
