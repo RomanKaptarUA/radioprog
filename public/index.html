@@ -7,186 +7,561 @@
       name="description"
       content="Слухайте наживо радіостанції Європи та України."
     />
-    <meta name="theme-color" content="#10110f" />
+    <meta name="theme-color" content="#0a0614" />
     <title>Radio Kevin — радіо Європи та України наживо</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Unbounded:wght@500..700&display=swap" rel="stylesheet" />
     <style>
       :root {
         color-scheme: dark;
-        font-family: "Segoe UI", Arial, sans-serif;
-        background: #10110f;
-        color: #f3f1e9;
-        font-synthesis: none;
+        --bg: #0a0614;
+        --panel: rgba(16, 10, 32, 0.82);
+        --tile: rgba(139, 92, 246, 0.07);
+        --tile-hover: rgba(139, 92, 246, 0.16);
+        --line: rgba(167, 139, 250, 0.16);
+        --line-strong: rgba(167, 139, 250, 0.34);
+        --text: #f5f1ff;
+        --muted: #ab9fca;
+        --violet: #8b5cf6;
+        --violet-deep: #6d28d9;
+        --violet-light: #b79bff;
+        --live: #ff6fae;
+        --display: "Unbounded", "Manrope", "Segoe UI", sans-serif;
+        --spring: cubic-bezier(0.2, 1.3, 0.4, 1);
+        --grooves: repeating-radial-gradient(circle, #0b0813 0 2px, #1d1530 2.5px 3.5px);
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Manrope", "Segoe UI", sans-serif;
         text-rendering: optimizeLegibility;
-        --muted: #8e9088;
-        --line: #2a2b27;
-        --lime: #d3f36b;
-        --panel: #181916;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       body {
-        position: relative;
-        isolation: isolate;
         min-width: 320px;
         min-height: 100vh;
         margin: 0;
-        padding-bottom: 112px;
-        background: transparent;
+        padding-bottom: 136px;
       }
 
-      body::before {
-        position: fixed;
-        z-index: -1;
-        inset: 0;
-        background:
-          linear-gradient(180deg, #10110f9c 0%, #10110f80 42%, #10110fc9 100%),
-          url("/radio-kevin-background.jpg") center 35% / cover no-repeat;
-        filter: brightness(0.68);
-        opacity: 0.72;
-        pointer-events: none;
-        content: "";
+      html,
+      body {
+        overflow-x: clip;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
       }
 
       button,
       input,
       select {
+        color: inherit;
         font: inherit;
       }
 
       button {
-        color: inherit;
+        cursor: pointer;
       }
 
-      button:focus-visible,
-      select:focus-visible,
-      input:focus-visible {
-        outline: 2px solid var(--lime);
+      :focus-visible {
+        outline: 2px solid var(--violet-light);
         outline-offset: 3px;
       }
 
       .shell {
-        width: min(1120px, calc(100% - 48px));
+        width: min(1200px, calc(100% - 48px));
         margin: 0 auto;
       }
 
-      .topbar {
-        height: 64px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+      /* Сцена: прожектори та еквалайзер */
+      .stage {
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 75% 55% at 50% 108%, rgba(109, 40, 217, 0.5), transparent 70%),
+          radial-gradient(ellipse 60% 45% at 78% 0%, rgba(124, 58, 237, 0.28), transparent 70%),
+          var(--bg);
+        pointer-events: none;
       }
 
+      .beam {
+        position: absolute;
+        top: -12vh;
+        left: var(--x);
+        width: 34vw;
+        height: 105vh;
+        margin-left: -17vw;
+        filter: blur(16px);
+        transform: rotate(var(--from));
+        transform-origin: 50% 0;
+        animation: beam-sway var(--time) ease-in-out infinite alternate;
+      }
+
+      /* Обрізаємо всередині, щоб розмиття пом'якшило і краї променя. */
+      .beam::before {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(214, 196, 255, 0.42), rgba(139, 92, 246, 0.13) 45%, transparent 82%);
+        clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+        content: "";
+      }
+
+      #equalizer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 46vh;
+        opacity: 0.6;
+      }
+
+      /* Логотип */
       .brand {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        color: #f3f1e9;
-        font-family: "Segoe UI", Arial, sans-serif;
-        font-size: 19px;
-        font-weight: 700;
-        letter-spacing: -0.8px;
+        gap: 12px;
+        color: var(--text);
+        font-family: var(--display);
+        font-size: 16px;
+        font-weight: 600;
         text-decoration: none;
       }
 
       .brand-mark {
-        width: 29px;
-        height: 29px;
-        display: grid;
-        place-items: center;
-        border-radius: 9px;
-        background: var(--lime);
-        color: #15170e;
-      }
-
-      .brand-mark svg {
-        width: 17px;
-      }
-
-      .language-trigger {
-        min-height: 38px;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 10px;
-        border: 1px solid var(--line-strong);
-        border-radius: 10px;
-        background: rgba(20, 23, 22, 0.82);
-        color: var(--muted);
-        cursor: pointer;
-      }
-
-      .language-trigger:hover {
-        border-color: rgba(199, 255, 107, 0.42);
-        color: var(--lime);
-      }
-
-      .language-trigger svg {
-        width: 16px;
-      }
-
-      .language-trigger strong {
-        color: var(--white);
-        font-size: 12px;
-      }
-
-      h2,
-      p {
-        margin-top: 0;
-      }
-
-      .country-picker {
-        width: min(100%, 300px);
-        height: 46px;
+        width: 38px;
+        height: 38px;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 0 15px;
-        border: 1px solid #42443c;
-        border-radius: 9px;
-        background: #191a16;
+        justify-content: center;
+        gap: 3px;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #a77bff, var(--violet-deep));
+        box-shadow: 0 6px 24px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        transition: transform 350ms var(--spring);
       }
 
-      .country-picker svg {
+      .brand:hover .brand-mark {
+        transform: rotate(-8deg) scale(1.08);
+      }
+
+      .bars i {
+        width: 3px;
+        height: 16px;
+        border-radius: 3px;
+        background: currentColor;
+        transform: scaleY(0.35);
+        animation: bar-dance 700ms ease-in-out infinite alternate;
+      }
+
+      .bars i:nth-child(2) { animation-delay: -480ms; }
+      .bars i:nth-child(3) { animation-delay: -210ms; }
+      .bars i:nth-child(4) { animation-delay: -620ms; }
+      .bars i:nth-child(5) { animation-delay: -350ms; }
+
+      /* Екран вибору країни */
+      body.choosing .topbar,
+      body.choosing main,
+      body.choosing:not(.has-station) .player {
+        display: none;
+      }
+
+      .country-screen {
+        padding-top: 28px;
+      }
+
+      .hero {
+        position: relative;
+        min-height: 430px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-bottom: 56px;
+      }
+
+      .hero .brand {
+        align-self: flex-start;
+      }
+
+      .hero-copy {
+        max-width: 640px;
+        animation: rise 700ms both;
+      }
+
+      .country-title {
+        margin-bottom: 28px;
+        font-family: var(--display);
+        font-size: clamp(34px, 5.6vw, 68px);
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+      }
+
+      .country-title em {
+        color: var(--violet-light);
+        font-style: normal;
+        text-shadow: 0 0 44px rgba(139, 92, 246, 0.9);
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 48px;
+        padding: 0 18px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: rgba(16, 10, 32, 0.8);
+        transition: border-color 200ms, box-shadow 200ms;
+      }
+
+      .search:hover {
+        border-color: var(--violet);
+      }
+
+      .search:focus-within {
+        border-color: var(--violet-light);
+        box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.25), 0 0 34px rgba(139, 92, 246, 0.35);
+      }
+
+      .search svg {
         width: 18px;
-        flex: 0 0 auto;
-        color: var(--lime);
+        flex: none;
+        color: var(--violet-light);
       }
 
-      select {
+      .search input {
         width: 100%;
+        min-width: 0;
         border: 0;
         outline: 0;
         background: transparent;
-        color: #f3f1e9;
-        cursor: pointer;
+        font-size: 15px;
       }
 
-      select option {
-        background: #191a16;
+      .search input::placeholder {
+        color: var(--muted);
+        opacity: 1;
       }
 
-      .directory {
-        padding-top: 20px;
+      .hero .search {
+        width: min(420px, 100%);
+        height: 56px;
+      }
+
+      /* Велика платівка */
+      .turntable {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 480px;
+        height: 480px;
+        animation: rise 900ms 120ms both;
+      }
+
+      .record {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: var(--grooves);
+        box-shadow: 0 0 0 2px rgba(183, 155, 255, 0.28), 0 0 110px rgba(124, 58, 237, 0.6);
+      }
+
+      .record::before {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: conic-gradient(from 20deg, transparent 0 8%, rgba(196, 170, 255, 0.36) 14%, transparent 21% 50%, rgba(255, 111, 174, 0.26) 63%, transparent 72%);
+        content: "";
+      }
+
+      .record-label {
+        position: absolute;
+        inset: 32%;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, var(--bg) 0 6%, transparent 6.5%),
+          conic-gradient(#a77bff, #6d28d9 28%, #ff6fae 52%, #6d28d9 74%, #a77bff);
+        animation: spin 9s linear infinite;
+      }
+
+      .record-label svg {
+        width: 100%;
+        height: 100%;
+        fill: #fff;
+        font: 600 10.5px var(--display);
+        letter-spacing: 1.5px;
+      }
+
+      .tonearm {
+        position: absolute;
+        top: -8px;
+        right: -34px;
+        width: 150px;
+        height: 330px;
+        overflow: visible;
+        filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.6));
+        transform: rotate(-9deg);
+        transform-origin: 110px 40px;
+        transition: transform 1100ms cubic-bezier(0.5, 0, 0.2, 1);
+      }
+
+      .turntable:hover .tonearm,
+      body.is-playing .tonearm {
+        transform: rotate(8deg);
+      }
+
+      /* Панель зі світною рамкою */
+      .panel {
+        position: relative;
+        padding: 24px;
+        border: 1px solid var(--line-strong);
+        border-radius: 24px;
+        background: var(--panel);
+        box-shadow: 0 -18px 80px -18px rgba(139, 92, 246, 0.6), 0 30px 80px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(18px);
+      }
+
+      .panel::before {
+        position: absolute;
+        top: -1px;
+        right: 12%;
+        left: 12%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #d9c8ff, transparent);
+        content: "";
+      }
+
+      /* Шкала FM: стрілка їде до країни під курсором */
+      .dial {
+        position: relative;
+        height: 46px;
+        margin: 0 6px 22px;
+        background:
+          repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 2%) 0 100% / 100% 9px no-repeat,
+          linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
+      }
+
+      .dial-scale {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font: 500 11px var(--display);
+      }
+
+      .dial-needle {
+        position: absolute;
+        bottom: -5px;
+        left: calc(var(--tune, 0.5) * 100%);
+        width: 3px;
+        height: 34px;
+        border-radius: 3px;
+        background: var(--live);
+        box-shadow: 0 0 16px var(--live);
+        transition: left 520ms var(--spring);
+      }
+
+      .country-status {
+        padding: 40px 0;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .country-retry {
+        display: block;
+        margin: 0 auto 32px;
+      }
+
+      .country-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      /* Світлова пляма, що йде за курсором */
+      .country-option,
+      .station-card {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background:
+          radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(167, 123, 255, var(--glow, 0)), transparent 70%),
+          var(--tile);
+        transition: transform 350ms var(--spring), border-color 200ms, box-shadow 250ms, background-color 200ms;
+      }
+
+      .country-option:hover,
+      .country-option:focus-visible,
+      .station-card:hover,
+      .station-card:focus-within {
+        --glow: 0.38;
+        border-color: var(--violet);
+        background-color: var(--tile-hover);
+        box-shadow: 0 14px 34px -12px rgba(124, 58, 237, 0.75);
+        transform: translateY(-4px);
+      }
+
+      .country-option {
+        min-height: 72px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        text-align: left;
+      }
+
+      .country-option:active {
+        transform: scale(0.97);
+      }
+
+      .country-flag {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--violet-deep);
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+        font: 600 12px var(--display);
+        transition: transform 450ms var(--spring), box-shadow 250ms;
+      }
+
+      .country-flag img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+
+      .country-option:hover .country-flag {
+        box-shadow: 0 0 0 3px var(--violet-light);
+        transform: rotate(-10deg) scale(1.12);
+      }
+
+      .country-names {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .country-name,
+      .country-english {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .country-name {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .country-english {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+
+      .country-option .bars {
+        display: flex;
+        gap: 3px;
+        color: var(--violet-light);
+        opacity: 0;
+        transition: opacity 200ms;
+      }
+
+      .country-option:not(:hover, :focus-visible) .bars i {
+        animation-play-state: paused;
+      }
+
+      .country-option:hover .bars,
+      .country-option:focus-visible .bars {
+        opacity: 1;
+      }
+
+      /* Екран станцій */
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 24px 0;
+      }
+
+      .top-search {
+        width: min(320px, 40%);
+        margin-left: auto;
+      }
+
+      .country-trigger,
+      .retry-button {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 20px;
+        border: 1px solid rgba(217, 200, 255, 0.4);
+        border-radius: 999px;
+        background: linear-gradient(180deg, #8650f5, var(--violet-deep));
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        transition: transform 300ms var(--spring), box-shadow 250ms;
+      }
+
+      .country-trigger:hover,
+      .retry-button:hover {
+        box-shadow: 0 8px 34px rgba(139, 92, 246, 0.75);
+        transform: translateY(-2px);
+      }
+
+      .country-trigger svg {
+        width: 18px;
+        transition: transform 600ms var(--spring);
+      }
+
+      .country-trigger:hover svg {
+        transform: rotate(180deg);
       }
 
       .directory-head {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+        display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 16px;
+        gap: 22px;
+        padding: 44px 0 40px;
+        animation: rise 600ms both;
       }
 
-      h2 {
-        margin-bottom: 0;
-        font-family: "Segoe UI", Arial, sans-serif;
-        font-size: 24px;
-        font-weight: 500;
-        letter-spacing: -0.7px;
+      .directory-head .country-flag {
+        width: 72px;
+        height: 72px;
+        font-size: 20px;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16), 0 0 50px rgba(139, 92, 246, 0.7);
+      }
+
+      .directory-head h2 {
+        min-width: 0;
+        font-family: var(--display);
+        font-size: clamp(28px, 5vw, 58px);
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+        overflow-wrap: anywhere;
       }
 
       .toolbar {
@@ -194,318 +569,299 @@
         align-items: center;
         justify-content: space-between;
         gap: 14px;
-        margin-bottom: 14px;
+        margin-bottom: 20px;
       }
 
       .filter-tabs {
         display: flex;
-        gap: 5px;
+        gap: 4px;
         padding: 4px;
         border: 1px solid var(--line);
-        border-radius: 9px;
-        background: #151613;
+        border-radius: 999px;
+        background: rgba(10, 6, 20, 0.6);
       }
 
       .filter-button {
         min-height: 40px;
-        padding: 0 12px;
+        padding: 0 18px;
         border: 0;
-        border-radius: 6px;
+        border-radius: 999px;
         background: transparent;
         color: var(--muted);
-        font-size: 12px;
-        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: color 200ms, background 200ms, box-shadow 200ms;
+      }
+
+      .filter-button:hover {
+        color: var(--text);
       }
 
       .filter-button[aria-pressed="true"] {
-        background: #303128;
-        color: var(--lime);
+        background: var(--violet-deep);
+        box-shadow: 0 4px 20px rgba(124, 58, 237, 0.6);
+        color: #fff;
       }
 
-      .search {
-        width: min(260px, 50%);
-        height: 40px;
+      .country-picker {
+        width: min(300px, 50%);
+        height: 48px;
         display: flex;
         align-items: center;
-        gap: 9px;
-        padding: 0 11px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #151613;
+        gap: 10px;
+        padding: 0 16px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: rgba(10, 6, 20, 0.6);
+        transition: border-color 200ms;
       }
 
-      .search svg {
-        width: 16px;
-        flex: 0 0 auto;
-        color: var(--muted);
+      .country-picker:hover,
+      .country-picker:focus-within {
+        border-color: var(--violet-light);
       }
 
-      .search input {
+      .country-picker svg {
+        width: 18px;
+        flex: none;
+        color: var(--violet-light);
+      }
+
+      select {
         width: 100%;
+        min-width: 0;
         border: 0;
         outline: 0;
         background: transparent;
-        color: #f3f1e9;
-        font-size: 12px;
+        font-size: 14px;
+        cursor: pointer;
       }
 
-      .search input::placeholder {
-        color: #777970;
+      select option {
+        background: #170e2c;
       }
 
       .station-list {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
+        gap: 14px;
       }
 
       .station-card {
-        position: relative;
-        min-width: 0;
-        min-height: 76px;
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        padding: 9px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: var(--panel);
-        animation: card-arrive 420ms both;
-        transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
-      }
-
-      .station-card:nth-child(4n + 2) {
-        animation-delay: 35ms;
-      }
-
-      .station-card:nth-child(4n + 3) {
-        animation-delay: 70ms;
-      }
-
-      .station-card:nth-child(4n + 4) {
-        animation-delay: 105ms;
-      }
-
-      .station-card:hover,
-      .station-card.is-playing {
-        border-color: #5a6140;
-        background: #1d1f18;
-      }
-
-      .station-card:hover {
-        transform: translateY(-2px);
-      }
-
-      .station-logo {
-        width: 42px;
-        height: 42px;
-        flex: 0 0 auto;
         display: grid;
-        place-items: center;
-        overflow: hidden;
-        border: 1px solid #34362e;
-        border-radius: 8px;
-        background: #22241d;
-        color: var(--lime);
-        font-family: "Segoe UI", Arial, sans-serif;
-        font-size: 17px;
-        font-weight: 600;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px 8px;
+        padding: 16px;
+        border-radius: 20px;
+      }
+
+      .station-list.is-entering .station-card,
+      .country-option {
+        animation: rise 500ms both;
+        animation-delay: calc(var(--i, 0) * 22ms);
+      }
+
+      .station-card.is-playing {
+        border-color: var(--live);
+        background-color: rgba(255, 111, 174, 0.1);
+        box-shadow: 0 0 44px -10px rgba(255, 111, 174, 0.6);
+      }
+
+      /* Обкладинка, з якої виїжджає платівка */
+      .station-logo {
+        position: relative;
+        width: 76px;
+        height: 76px;
+      }
+
+      .station-logo::before {
+        position: absolute;
+        inset: 3px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, var(--bg) 0 5%, var(--violet) 5.5% 30%, transparent 31%),
+          conic-gradient(transparent 0 10%, rgba(214, 196, 255, 0.4) 16%, transparent 24% 60%, rgba(214, 196, 255, 0.28) 67%, transparent 75%),
+          var(--grooves);
+        content: "";
+        transition: translate 450ms var(--spring);
       }
 
       .station-logo img {
+        position: relative;
         width: 100%;
         height: 100%;
+        display: block;
+        border-radius: 14px;
+        background: #1c1236;
+        box-shadow: 4px 0 14px rgba(0, 0, 0, 0.5);
         object-fit: cover;
       }
 
-      .station-card.is-playing .station-logo {
-        animation: signal-glow 2.2s ease-in-out infinite;
+      .station-card:hover .station-logo::before,
+      .station-card:focus-within .station-logo::before,
+      .station-card.is-playing .station-logo::before {
+        translate: 32px 0;
+      }
+
+      .station-card.is-playing .station-logo::before {
+        animation: spin 2.4s linear infinite;
       }
 
       .station-details {
         min-width: 0;
-        flex: 1;
-        text-align: center;
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .station-name,
+      .station-meta {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .station-name {
-        overflow: hidden;
-        margin: 0 0 5px;
-        padding: 0;
-        font-size: 13px;
-        font-weight: 600;
-        text-align: center;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        margin-bottom: 4px;
+        font-size: 16px;
+        font-weight: 700;
       }
 
       .station-meta {
-        overflow: hidden;
-        margin: 0;
         color: var(--muted);
-        font-size: 11px;
-        text-align: center;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        font-size: 13px;
       }
 
       .station-actions {
+        z-index: 1;
         display: flex;
+        flex-direction: column-reverse;
         align-items: center;
-        gap: 6px;
+        justify-content: space-between;
       }
 
       .icon-button,
-      .play-button {
-        width: 36px;
-        height: 36px;
-        flex: 0 0 auto;
+      .play-button,
+      .player-main-button {
         display: grid;
         place-items: center;
-        border: 1px solid #383a32;
+        padding: 0;
+        border: 0;
         border-radius: 50%;
-        background: transparent;
-        cursor: pointer;
-        transition: 150ms ease;
+        transition: transform 300ms var(--spring), box-shadow 250ms, background 200ms, color 200ms;
       }
 
       .icon-button {
-        width: 40px;
-        height: 40px;
-        border-color: #383a32;
-        color: #898b82;
+        width: 32px;
+        height: 32px;
+        background: transparent;
+        color: var(--muted);
       }
 
-      .icon-button:hover,
+      .icon-button:hover {
+        color: var(--live);
+        transform: scale(1.2);
+      }
+
       .icon-button.is-favorite {
-        color: var(--lime);
+        color: var(--live);
       }
 
       .icon-button.is-favorite svg {
         fill: currentColor;
-        animation: heart-pop 260ms ease-out;
+      }
+
+      .icon-button svg {
+        width: 19px;
       }
 
       .play-button {
-        width: auto;
-        min-width: 82px;
-        height: 40px;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 0 12px;
-        border-radius: 20px;
-        color: var(--lime);
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
+        width: 42px;
+        height: 42px;
+        background: rgba(139, 92, 246, 0.26);
       }
 
-      .play-button:hover {
-        border-color: var(--lime);
-        background: #d3f36b12;
-      }
-
-      .play-button.is-playing {
-        position: relative;
-        border-color: var(--lime);
-        background: var(--lime);
-        color: #14160d;
-      }
-
-      .play-button.is-playing::after {
-        position: absolute;
-        inset: -4px;
-        border: 1px solid #d3f36b99;
-        border-radius: inherit;
-        animation: button-ripple 1.8s ease-out infinite;
-        content: "";
-        pointer-events: none;
-      }
-
-      .play-button svg,
-      .player-main-button svg {
-        transition: transform 180ms ease;
-      }
-
-      .play-button:active svg,
-      .player-main-button:active svg {
-        transform: scale(0.78);
-      }
-
-      .icon-button svg,
-      .play-button svg {
-        width: 15px;
-        height: 15px;
-      }
-
-      .play-button svg {
-        width: 14px;
-      }
-
-      .message {
-        min-height: 150px;
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        gap: 10px;
-        padding: 24px;
-        border: 1px dashed #383a32;
-        border-radius: 10px;
-        color: var(--muted);
-        font-size: 13px;
-        text-align: center;
-      }
-
-      .message[hidden] {
+      .play-button span {
         display: none;
       }
 
-      .retry-button {
-        min-height: 44px;
-        padding: 8px 13px;
-        border: 1px solid #525643;
-        border-radius: 7px;
-        background: #22241d;
-        color: var(--lime);
-        cursor: pointer;
+      .play-button svg {
+        width: 18px;
       }
 
+      .station-card:hover .play-button {
+        background: var(--violet-deep);
+        box-shadow: 0 6px 24px rgba(139, 92, 246, 0.7);
+      }
+
+      .play-button:hover,
+      .player-main-button:not(:disabled):hover {
+        transform: scale(1.12);
+      }
+
+      .play-button:active,
+      .player-main-button:not(:disabled):active {
+        transform: scale(0.92);
+      }
+
+      .station-card .play-button.is-playing {
+        background: var(--live);
+        color: #2a0616;
+      }
+
+      .message {
+        min-height: 260px;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 18px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      /* Плеєр */
       .player {
         position: fixed;
-        z-index: 2;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        border-top: 1px solid #34362e;
-        background: #171814f2;
-        backdrop-filter: blur(14px);
+        z-index: 5;
+        right: 24px;
+        bottom: 18px;
+        left: 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: rgba(20, 12, 40, 0.9);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 50px -8px rgba(139, 92, 246, 0.55);
+        backdrop-filter: blur(22px);
       }
 
       .player-inner {
-        min-height: 82px;
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 18px;
+        padding: 10px 14px 10px 10px;
       }
 
       .player-art {
-        width: 44px;
-        height: 44px;
-        flex: 0 0 auto;
+        width: 64px;
+        height: 64px;
+        flex: none;
         display: grid;
         place-items: center;
-        overflow: hidden;
-        border-radius: 7px;
-        background: #26281f;
-        color: var(--lime);
-        font-family: "Segoe UI", Arial, sans-serif;
-        font-weight: 600;
+        border-radius: 50%;
+        background: var(--grooves);
+        box-shadow: 0 0 0 1px var(--line-strong);
+        font: 600 11px var(--display);
+        animation: spin 4s linear infinite paused;
+      }
+
+      body.is-playing .player-art {
+        animation-play-state: running;
       }
 
       .player-art img {
-        width: 100%;
-        height: 100%;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
         object-fit: cover;
       }
 
@@ -514,1453 +870,415 @@
         flex: 1;
       }
 
-      .player-action-column {
-        position: relative;
-        width: 220px;
-        height: 72px;
-        flex: 0 0 220px;
-        display: flex;
-        align-items: flex-end;
-        justify-content: flex-end;
-      }
-
-      .player-action-column .player-main-button {
-        position: absolute;
-        right: 0;
-        bottom: 13px;
-      }
-
-      .player-action-column .player-name {
-        position: absolute;
-        right: 0;
-        bottom: 66px;
-        width: 220px;
-        max-width: 220px;
-        margin: 0;
-        text-align: right;
-        white-space: nowrap;
-      }
-
       .player-name {
         overflow: hidden;
-        margin: 0 0 4px;
-        font-size: 12px;
-        font-weight: 600;
+        font-size: 16px;
+        font-weight: 700;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
       .player-status {
-        margin: 0;
+        overflow: hidden;
+        margin-top: 2px;
         color: var(--muted);
-        font-size: 10px;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .player-status.is-live {
-        color: var(--lime);
+        color: var(--live);
       }
 
       .signal-meter {
-        height: 24px;
+        height: 32px;
         display: flex;
         align-items: center;
-        gap: 3px;
-        padding: 0 10px;
-        color: var(--lime);
-        opacity: 0.35;
-        transition: opacity 180ms ease;
+        gap: 4px;
+        color: var(--violet-light);
       }
 
-      .signal-meter span {
-        width: 3px;
-        height: 5px;
-        border-radius: 3px;
-        background: currentColor;
-        transform: scaleY(0.5);
-        transform-origin: center;
+      .signal-meter i {
+        height: 30px;
       }
 
-      .signal-meter.is-playing {
-        opacity: 1;
-      }
-
-      .signal-meter.is-playing span {
-        animation: meter-dance 720ms ease-in-out infinite alternate;
-      }
-
-      .signal-meter.is-playing span:nth-child(2) {
-        animation-delay: -520ms;
-      }
-
-      .signal-meter.is-playing span:nth-child(3) {
-        animation-delay: -180ms;
-      }
-
-      .signal-meter.is-playing span:nth-child(4) {
-        animation-delay: -630ms;
-      }
-
-      .signal-meter.is-playing span:nth-child(5) {
-        animation-delay: -350ms;
-      }
-
-      .player-main-button {
-        width: 46px;
-        height: 46px;
-        flex: 0 0 auto;
-        display: grid;
-        place-items: center;
-        border: 0;
-        border-radius: 50%;
-        background: var(--lime);
-        color: #14160d;
-        cursor: pointer;
-        transition: transform 180ms ease, box-shadow 180ms ease;
-      }
-
-      .player-main-button.is-playing {
-        box-shadow: 0 0 0 5px #d3f36b1c, 0 0 24px #d3f36b4d;
-        animation: player-breathe 1.6s ease-in-out infinite;
-      }
-
-      .player-main-button:disabled {
+      .signal-meter:not(.is-playing) i {
+        animation: none;
         opacity: 0.45;
-        cursor: not-allowed;
-      }
-
-      .player-main-button svg {
-        width: 17px;
-      }
-
-      .volume {
-        width: 100px;
-        accent-color: var(--lime);
+        transform: scaleY(0.2);
       }
 
       .volume-label {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         color: var(--muted);
       }
 
       .volume-label svg {
-        width: 16px;
+        width: 20px;
       }
 
-      audio {
-        display: none;
-      }
-
-      @keyframes card-arrive {
-        from {
-          opacity: 0;
-          filter: blur(4px);
-        }
-
-        to {
-          opacity: 1;
-          filter: blur(0);
-        }
-      }
-
-      @keyframes signal-glow {
-        0%,
-        100% {
-          box-shadow: 0 0 0 0 #d3f36b00;
-        }
-
-        50% {
-          box-shadow: 0 0 0 4px #d3f36b24, 0 0 18px #d3f36b38;
-        }
-      }
-
-      @keyframes button-ripple {
-        from {
-          opacity: 0.9;
-          transform: scale(0.92);
-        }
-
-        to {
-          opacity: 0;
-          transform: scale(1.45);
-        }
-      }
-
-      @keyframes meter-dance {
-        from {
-          transform: scaleY(0.45);
-        }
-
-        to {
-          transform: scaleY(2.6);
-        }
-      }
-
-      @keyframes player-breathe {
-        0%,
-        100% {
-          box-shadow: 0 0 0 3px #d3f36b17, 0 0 14px #d3f36b30;
-        }
-
-        50% {
-          box-shadow: 0 0 0 7px #d3f36b0d, 0 0 25px #d3f36b66;
-        }
-      }
-
-      @keyframes heart-pop {
-        0% {
-          transform: scale(0.65);
-        }
-
-        70% {
-          transform: scale(1.2);
-        }
-
-        100% {
-          transform: scale(1);
-        }
-      }
-
-      @media (min-width: 681px) and (max-width: 980px) {
-        .station-list {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-      }
-
-      @media (max-width: 680px) {
-        .shell {
-          width: min(100% - 32px, 540px);
-        }
-
-        .topbar {
-          height: 65px;
-        }
-
-        .directory {
-          padding-top: 12px;
-        }
-
-        .directory-head {
-          grid-template-columns: 1fr;
-          gap: 10px;
-        }
-
-        .toolbar {
-          align-items: stretch;
-          flex-direction: column-reverse;
-        }
-
-        .search {
-          width: 100%;
-        }
-
-        .filter-tabs {
-          align-self: flex-start;
-        }
-
-        .station-list {
-          grid-template-columns: 1fr;
-        }
-
-        .station-card {
-          display: grid;
-          grid-template-columns: 42px minmax(0, 1fr);
-          gap: 10px;
-          padding: 10px;
-        }
-
-        .station-actions {
-          grid-column: 1 / -1;
-          display: grid;
-          grid-template-columns: 44px minmax(0, 1fr);
-          gap: 8px;
-          margin: 0;
-        }
-
-        .icon-button,
-        .play-button {
-          width: 100%;
-          min-height: 44px;
-          height: 44px;
-        }
-
-        .icon-button {
-          border-radius: 12px;
-        }
-
-        .play-button {
-          justify-content: center;
-          border-radius: 12px;
-        }
-
-        .player-inner {
-          min-height: 74px;
-        }
-
-        .volume-label {
-          display: none;
-        }
-
-        .player-art {
-          width: 39px;
-          height: 39px;
-        }
-
-        .player-action-column {
-          width: 150px;
-          height: 72px;
-          flex-basis: 150px;
-        }
-
-        .player-action-column .player-name {
-          width: 150px;
-          max-width: 150px;
-        }
-
-        .signal-meter {
-          gap: 2px;
-          padding: 0 4px;
-        }
-      }
-
-      @media (max-width: 380px) {
-        .filter-button {
-          padding: 0 10px;
-        }
-      }
-
-      .language-screen {
-        position: fixed;
-        z-index: 20;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        padding: 24px;
-        background: rgba(10, 11, 9, 0.94);
-        backdrop-filter: blur(18px);
-      }
-
-      .language-screen[hidden] {
-        display: none;
-      }
-
-      .language-dialog {
-        width: min(720px, 100%);
-      }
-
-      .language-brand {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        margin-bottom: 28px;
-        font-size: 20px;
-        font-weight: 700;
-      }
-
-      .language-title {
-        margin: 0 0 8px;
-        font-size: clamp(28px, 6vw, 44px);
-        line-height: 1.08;
-        text-align: center;
-      }
-
-      .language-subtitle {
-        margin: 0 0 24px;
-        color: var(--muted);
-        text-align: center;
-      }
-
-      .language-grid {
-        max-height: 360px;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-        overflow-y: auto;
-        padding: 4px;
-      }
-
-      .language-option {
-        min-height: 64px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--panel);
-        color: #f3f1e9;
+      .volume {
+        width: 120px;
+        accent-color: var(--violet);
         cursor: pointer;
-        transition: 160ms ease;
-      }
-
-      .language-option:hover {
-        border-color: #69704f;
-        background: #202219;
-        transform: translateY(-1px);
-      }
-
-
-      .language-name {
-        font-size: 14px;
-        font-weight: 600;
-      }
-
-      @media (max-width: 680px) {
-        .language-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .language-screen {
-          align-items: start;
-          overflow-y: auto;
-        }
-
-        .language-brand {
-          margin: 12px 0 22px;
-        }
-      }
-
-      @media (max-width: 380px) {
-        .language-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      :root {
-        --bg: #080a0a;
-        --surface: rgba(20, 23, 22, 0.82);
-        --surface-solid: #141716;
-        --surface-hover: #1b201e;
-        --line: rgba(210, 228, 218, 0.11);
-        --line-strong: rgba(210, 228, 218, 0.18);
-        --muted: #98a39e;
-        --lime: #c7ff6b;
-        --lime-soft: rgba(199, 255, 107, 0.12);
-        --white: #f4f7f5;
-      }
-
-      body {
-        padding-bottom: 104px;
-        background:
-          radial-gradient(circle at 82% -10%, rgba(153, 206, 177, 0.09), transparent 28%),
-          linear-gradient(160deg, #0b0e0d 0%, #080a0a 55%, #0a0d0c 100%);
-      }
-
-      body::before {
-        background:
-          linear-gradient(180deg, rgba(8, 10, 10, 0.2), rgba(8, 10, 10, 0.92)),
-          url("/radio-equalizer-background.jpg") center / cover no-repeat;
-        filter: saturate(0.65) brightness(0.42);
-        opacity: 0.22;
-      }
-
-      .shell {
-        width: min(1180px, calc(100% - 48px));
-      }
-
-      .topbar {
-        height: 76px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .brand {
-        font-size: 18px;
-        letter-spacing: -0.5px;
-      }
-
-      .brand-mark {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        background: var(--lime);
-        box-shadow: 0 8px 28px rgba(199, 255, 107, 0.12);
-      }
-
-      .directory {
-        padding-top: 32px;
-      }
-
-      .directory-head {
-        grid-template-columns: minmax(0, 1fr) 260px;
-        margin-bottom: 22px;
-      }
-
-      .directory-head h2 {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        font-size: clamp(26px, 3vw, 38px);
-        font-weight: 650;
-        letter-spacing: -1.5px;
-      }
-
-      #selected-country {
-        color: var(--muted);
-        font-weight: 450;
-      }
-
-      .country-picker {
-        height: 48px;
-        border-radius: 12px;
-        border-color: var(--line-strong);
-        background: var(--surface);
-        backdrop-filter: blur(16px);
-      }
-
-      .toolbar {
-        margin-bottom: 18px;
-      }
-
-      .filter-tabs {
-        border-radius: 12px;
-        border-color: var(--line);
-        background: rgba(17, 20, 19, 0.72);
-        backdrop-filter: blur(16px);
-      }
-
-      .filter-button {
-        min-height: 42px;
-        border-radius: 8px;
-      }
-
-      .filter-button[aria-pressed="true"] {
-        background: var(--lime);
-        color: #11150e;
-      }
-
-      .search {
-        height: 44px;
-        width: min(300px, 50%);
-        border-radius: 12px;
-        border-color: var(--line-strong);
-        background: var(--surface);
-      }
-
-      .station-list {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .station-card {
-        min-height: 88px;
-        padding: 12px;
-        border-radius: 12px;
-        border-color: var(--line);
-        background: var(--surface);
-        backdrop-filter: blur(14px);
-      }
-
-      .station-card:hover,
-      .station-card.is-playing {
-        border-color: rgba(199, 255, 107, 0.42);
-        background: var(--surface-hover);
-      }
-
-      .station-logo {
-        width: 52px;
-        height: 52px;
-        border-radius: 10px;
-        border-color: var(--line-strong);
-        background: #202521;
-      }
-
-      .station-name {
-        margin-bottom: 7px;
-        font-size: 14px;
-      }
-
-      .station-meta {
-        font-size: 12px;
-      }
-
-      .icon-button,
-      .play-button {
-        border-radius: 10px;
-        border-color: var(--line-strong);
-      }
-
-      .icon-button {
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-      }
-
-      .play-button {
-        min-width: 48px;
-        height: 38px;
-        justify-content: center;
-        padding: 0 10px;
-      }
-
-      .play-button.is-playing {
-        background: var(--lime);
-      }
-
-      .message {
-        min-height: 220px;
-        border-style: solid;
-        border-color: var(--line);
-        border-radius: 12px;
-        background: rgba(20, 23, 22, 0.58);
-      }
-
-      .retry-button {
-        border-radius: 10px;
-        border-color: var(--line-strong);
-        background: var(--lime);
-        color: #11150e;
-      }
-
-      .player {
-        bottom: 16px;
-        right: 24px;
-        left: 24px;
-        width: auto;
-        max-width: 1180px;
-        margin: 0 auto;
-        border: 1px solid var(--line-strong);
-        border-radius: 14px;
-        background: rgba(18, 21, 20, 0.94);
-        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
-        backdrop-filter: blur(20px);
-      }
-
-      .player-inner {
-        min-height: 72px;
-      }
-
-      .player-art {
-        border-radius: 9px;
       }
 
       .player-main-button {
-        border-radius: 12px;
+        width: 56px;
+        height: 56px;
+        flex: none;
+        background: linear-gradient(180deg, #9a6bff, var(--violet-deep));
+        color: #fff;
       }
 
-      .language-screen {
-        background:
-          radial-gradient(circle at 50% 20%, rgba(199, 255, 107, 0.07), transparent 25%),
-          rgba(8, 10, 10, 0.96);
-        backdrop-filter: blur(24px);
+      .player-main-button svg {
+        width: 24px;
       }
 
-      .language-dialog {
-        width: min(760px, 100%);
+      .player-main-button.is-playing {
+        animation: pulse 1.8s ease-out infinite;
       }
 
-      .language-brand {
-        margin-bottom: 22px;
+      .player-main-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
       }
 
-      .language-title,
-      .language-subtitle {
-        display: none;
+      @keyframes rise {
+        from { opacity: 0; translate: 0 26px; }
       }
 
-      .language-grid {
-        max-height: min(520px, 68vh);
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-        padding: 0;
+      @keyframes spin {
+        to { rotate: 360deg; }
       }
 
-      .language-option {
-        min-height: 58px;
-        border-radius: 10px;
-        border-color: var(--line);
-        background: rgba(20, 23, 22, 0.86);
+      @keyframes bar-dance {
+        to { transform: scaleY(1); }
       }
 
-      .language-option:hover {
-        border-color: rgba(199, 255, 107, 0.42);
-        background: #1a201d;
+      @keyframes beam-sway {
+        to { transform: rotate(var(--to)); }
       }
 
+      @keyframes pulse {
+        from { box-shadow: 0 0 0 0 rgba(167, 123, 255, 0.7); }
+        to { box-shadow: 0 0 0 18px rgba(167, 123, 255, 0); }
+      }
 
-      @media (max-width: 980px) {
+      @media (max-width: 1020px) {
+        .country-grid,
         .station-list {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .language-grid {
           grid-template-columns: repeat(3, minmax(0, 1fr));
         }
+
+        .turntable {
+          right: -150px;
+        }
+
+        .hero-copy {
+          position: relative;
+          z-index: 1;
+          max-width: 520px;
+        }
       }
 
-      @media (max-width: 680px) {
+      @media (max-width: 720px) {
         body {
-          padding-bottom: 96px;
+          padding-bottom: 112px;
         }
 
         .shell {
           width: calc(100% - 32px);
         }
 
-        .topbar {
-          height: 68px;
+        .country-grid,
+        .station-list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
         }
 
-        .directory {
-          padding-top: 22px;
+        .panel {
+          padding: 14px;
+          border-radius: 20px;
+        }
+
+        .country-screen {
+          padding-top: 18px;
+        }
+
+        .hero {
+          min-height: 390px;
+          padding-bottom: 28px;
+        }
+
+        .turntable {
+          top: -30px;
+          right: -110px;
+          width: 300px;
+          height: 300px;
+        }
+
+        .tonearm {
+          display: none;
+        }
+
+        .country-title {
+          margin-bottom: 20px;
+        }
+
+        .country-option {
+          min-height: 64px;
+          gap: 10px;
+          padding: 10px;
+        }
+
+        .country-flag {
+          width: 34px;
+          height: 34px;
+        }
+
+        .country-option .bars {
+          display: none;
+        }
+
+        .topbar {
+          flex-wrap: wrap;
+          justify-content: space-between;
+          padding: 16px 0 0;
+        }
+
+        .top-search {
+          width: 100%;
+          order: 3;
+        }
+
+        .country-trigger {
+          width: 48px;
+          justify-content: center;
+          padding: 0;
+        }
+
+        .country-trigger span {
+          display: none;
         }
 
         .directory-head {
-          grid-template-columns: 1fr;
-          margin-bottom: 16px;
+          gap: 16px;
+          padding: 28px 0 24px;
         }
 
-        .directory-head h2 {
-          font-size: 24px;
+        .directory-head .country-flag {
+          width: 54px;
+          height: 54px;
+        }
+
+        .toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .filter-button {
+          flex: 1;
         }
 
         .country-picker {
           width: 100%;
         }
 
-        .toolbar {
-          gap: 10px;
-        }
-
-        .search {
-          width: 100%;
-          max-width: none;
-        }
-
-        .station-list {
-          grid-template-columns: 1fr;
-        }
-
         .station-card {
-          min-height: 96px;
+          padding: 12px;
+        }
+
+        .station-logo {
+          width: 66px;
+          height: 66px;
+        }
+
+        .station-card:hover .station-logo::before,
+        .station-card:focus-within .station-logo::before,
+        .station-card.is-playing .station-logo::before {
+          translate: 18px 0;
+        }
+
+        .station-name {
+          font-size: 14px;
         }
 
         .player {
-          right: 8px;
-          bottom: 8px;
-          left: 8px;
-          border-radius: 12px;
+          right: 12px;
+          bottom: 12px;
+          left: 12px;
         }
 
-        .language-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+        .player-inner {
+          width: 100%;
+          gap: 12px;
         }
 
-        .language-screen {
-          align-items: start;
-          padding: 20px 16px;
+        .player-art {
+          width: 52px;
+          height: 52px;
         }
 
-        .language-brand {
-          margin: 8px 0 18px;
-        }
-      }
-
-      @media (max-width: 380px) {
-        .language-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      :root {
-        --bg: #070b12;
-        --surface: rgba(13, 20, 31, 0.92);
-        --surface-solid: #0d141f;
-        --surface-hover: #111e2b;
-        --line: rgba(157, 190, 216, 0.13);
-        --line-strong: rgba(157, 190, 216, 0.22);
-        --muted: #91a1af;
-        --lime: #78dcff;
-        --lime-soft: rgba(120, 220, 255, 0.11);
-        --white: #edf5f8;
-      }
-
-      body {
-        background:
-          radial-gradient(ellipse at 50% -20%, rgba(69, 156, 201, 0.16), transparent 38%),
-          linear-gradient(145deg, #080c14 0%, #05070c 48%, #09101a 100%);
-      }
-
-      body::before {
-        background:
-          linear-gradient(180deg, rgba(5, 8, 13, 0.18), rgba(5, 8, 13, 0.94)),
-          url("/radio-equalizer-background.jpg") center / cover no-repeat;
-        filter: saturate(0.45) hue-rotate(145deg) brightness(0.42);
-        opacity: 0.2;
-      }
-
-      button:focus-visible,
-      select:focus-visible,
-      input:focus-visible {
-        outline: 2px solid #78dcff;
-        outline-offset: 3px;
-      }
-
-      .topbar {
-        border-bottom: 1px solid var(--line);
-      }
-
-      .brand-mark {
-        background: linear-gradient(135deg, #dce8ef 0%, #889ba8 100%) !important;
-        color: #111821 !important;
-        box-shadow: 0 8px 28px rgba(169, 191, 205, 0.12);
-      }
-
-
-      .language-trigger {
-        background: rgba(13, 20, 31, 0.92);
-      }
-
-      .language-trigger:hover {
-        border-color: rgba(120, 220, 255, 0.48);
-      }
-
-      .directory-head h2,
-      .directory {
-        position: relative;
-      }
-
-      .country-picker,
-      .filter-tabs,
-      .search,
-      .station-card,
-      .message,
-      .player,
-      .language-option,
-      .language-search {
-        border-color: var(--line-strong);
-        background: var(--surface);
-      }
-
-      .filter-button[aria-pressed="true"] {
-        background: #78dcff;
-        color: #071018;
-      }
-
-      .station-card {
-        border-radius: 10px;
-      }
-
-      .station-card:hover,
-      .station-card.is-playing {
-        border-color: rgba(120, 220, 255, 0.42);
-        background: #101d29;
-      }
-
-      .station-logo,
-      .player-art {
-        background: linear-gradient(145deg, #172738, #0d151e);
-        border-color: var(--line-strong);
-      }
-
-      .icon-button,
-      .play-button,
-      .retry-button,
-      .player-main-button {
-        border-color: rgba(120, 220, 255, 0.22);
-      }
-
-      .play-button.is-playing,
-      .retry-button,
-      .player-main-button {
-        background: #78dcff;
-        color: #071018;
-      }
-
-      .player {
-        border-radius: 12px;
-        background: rgba(10, 16, 25, 0.94);
-        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-      }
-
-      .language-screen {
-        background:
-          radial-gradient(ellipse at 50% -5%, rgba(82, 174, 221, 0.13), transparent 34%),
-          linear-gradient(145deg, rgba(7, 11, 18, 0.98), rgba(5, 7, 12, 0.98));
-      }
-
-      .language-dialog {
-        width: min(1120px, 100%);
-      }
-
-      .language-brand {
-        margin-bottom: 16px;
-      }
-
-      .language-grid {
-        max-height: none;
-        height: auto;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 10px;
-        overflow: visible;
-        padding: 0;
-      }
-
-      .language-option {
-        min-height: 72px;
-        border-radius: 10px;
-        background: rgba(13, 20, 31, 0.94);
-      }
-
-      .language-option:hover {
-        border-color: rgba(120, 220, 255, 0.48);
-        background: #111d29;
-      }
-
-
-      @media (max-width: 980px) {
-        .language-dialog {
-          width: min(760px, 100%);
+        .player-art img {
+          width: 30px;
+          height: 30px;
         }
 
-        .language-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+        .player-name {
+          font-size: 14px;
+        }
+
+        .volume-label {
+          display: none;
+        }
+
+        .player-main-button {
+          width: 50px;
+          height: 50px;
         }
       }
 
-      @media (max-width: 680px) {
-        .language-screen {
-          align-content: start;
-          overflow-y: auto;
-          padding: 16px;
+      @media (max-width: 480px) {
+        .signal-meter {
+          display: none;
         }
-
-        .language-brand {
-          margin: 6px 0 14px;
-        }
-
-        .language-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          max-height: calc(100dvh - 150px);
-          overflow-y: auto;
-          padding-right: 4px;
-        }
-
-        .language-option {
-          min-height: 64px;
-        }
-
       }
 
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after {
-          scroll-behavior: auto !important;
-          transition-duration: 0.01ms !important;
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
+          animation: none !important;
+          transition: none !important;
         }
       }
-      @property --orbit-angle {
-        syntax: "<angle>";
-        initial-value: 0deg;
-        inherits: false;
-      }
-
-      :root {
-        --bg: #090a0c;
-        --surface: rgba(22, 24, 27, 0.88);
-        --surface-strong: #17191c;
-        --surface-hover: #202329;
-        --line: rgba(218, 226, 231, 0.11);
-        --line-strong: rgba(218, 226, 231, 0.21);
-        --text: #f2f4f3;
-        --muted: #969fa2;
-        --signal: #ff5d45;
-        --signal-soft: rgba(255, 93, 69, 0.12);
-        --ice: #b9d8e8;
-      }
-
-      body {
-        overflow-x: hidden;
-        background:
-          radial-gradient(circle at 82% 8%, rgba(185, 216, 232, 0.07), transparent 24rem),
-          radial-gradient(circle at 12% 76%, rgba(255, 93, 69, 0.055), transparent 22rem),
-          linear-gradient(145deg, #090a0c 0%, #0d0f11 58%, #08090b 100%);
-      }
-
-      body::before {
-        background:
-          linear-gradient(rgba(9, 10, 12, 0.82), rgba(9, 10, 12, 0.96)),
-          url("/radio-equalizer-background.jpg") center / cover no-repeat;
-        filter: grayscale(1) contrast(1.12);
-        opacity: 0.19;
-      }
-
-      body::after {
-        position: fixed;
-        z-index: -1;
-        inset: 0;
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-        background-size: 56px 56px;
-        mask-image: linear-gradient(to bottom, transparent 4%, black 46%, transparent 96%);
-        pointer-events: none;
-        content: "";
-      }
-
-      .topbar {
-        height: 72px;
-        display: grid;
-        grid-template-columns: 42px minmax(0, 1fr) 260px;
-        align-items: center;
-        gap: 16px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .topbar > .brand {
-        justify-self: center;
-      }
-
-      .top-search {
-        width: 260px;
-        height: 42px;
-        margin: 0;
-      }
-
-      .brand {
-        font-family: "Aptos Display", "Segoe UI Variable", "Segoe UI", sans-serif;
-        font-size: 17px;
-        letter-spacing: 0;
-      }
-
-      .brand-mark {
-        position: relative;
-        width: 52px;
-        height: 52px;
-        border: 0;
-        border-radius: 50%;
-        background:
-          radial-gradient(circle at center, #ecebe6 0 3%, #7c4a43 3.5% 7%, transparent 7.5%),
-          radial-gradient(circle at center, #b63d31 0 26%, transparent 26.5%),
-          repeating-radial-gradient(circle at center, #111216 0 2px, #24262a 2.5px 3.5px, #090a0c 4px 5.5px) !important;
-        box-shadow:
-          inset 8px 8px 12px rgba(255, 255, 255, 0.025),
-          0 8px 22px rgba(0, 0, 0, 0.32);
-        isolation: isolate;
-      }
-
-      .brand-mark::before {
-        position: absolute;
-        inset: 0;
-        border: 0;
-        border-radius: 50%;
-        background:
-          linear-gradient(128deg, transparent 42%, rgba(255, 255, 255, 0.14) 43%, transparent 44%),
-          linear-gradient(28deg, transparent 47%, rgba(255, 255, 255, 0.06) 48%, transparent 49%);
-        content: "";
-      }
-
-      .brand-mark::after {
-        position: absolute;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: #f1eee7;
-        box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.18);
-        content: "";
-      }
-
-      .language-trigger {
-        width: 42px;
-        height: 42px;
-        justify-content: center;
-        padding: 0;
-        border-radius: 50%;
-        border-color: var(--line-strong);
-        background: var(--surface);
-        transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
-      }
-
-      .language-trigger:hover {
-        border-color: var(--signal);
-        background: var(--signal-soft);
-        transform: rotate(12deg);
-      }
-
-      .directory {
-        padding-top: 34px;
-        animation: page-enter 700ms cubic-bezier(.2,.75,.25,1) both;
-      }
-
-      .directory-head h2 {
-        font-family: "Aptos Display", "Segoe UI Variable", "Segoe UI", sans-serif;
-        font-size: clamp(28px, 3.5vw, 44px);
-        font-weight: 620;
-        letter-spacing: -1.5px;
-      }
-
-      #selected-country {
-        color: var(--ice);
-      }
-
-      .country-picker,
-      .filter-tabs,
-      .search {
-        border-color: var(--line);
-        background: var(--surface);
-        backdrop-filter: blur(18px);
-      }
-
-      .country-picker {
-        border-radius: 12px;
-      }
-
-      .country-picker svg,
-      .search svg {
-        color: var(--signal);
-      }
-
-      .filter-tabs {
-        border-radius: 12px;
-      }
-
-      .filter-button {
-        border-radius: 8px;
-        transition: 180ms ease;
-      }
-
-      .filter-button[aria-pressed="true"] {
-        background: var(--signal) !important;
-        color: #17100e !important;
-        box-shadow: 0 8px 24px rgba(255, 93, 69, 0.14);
-      }
-
-      .search {
-        border-radius: 12px;
-      }
-
-      .station-list {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        perspective: 800px;
-      }
-
-      .station-card {
-        min-height: 92px;
-        border-radius: 12px;
-        border-color: var(--line);
-        background: var(--surface);
-        box-shadow: inset 0 1px rgba(255, 255, 255, 0.018);
-        backdrop-filter: blur(16px);
-        animation: card-orbit 620ms cubic-bezier(.2,.75,.25,1) both;
-      }
-
-      .station-card:hover,
-      .station-card.is-playing {
-        border-color: rgba(255, 93, 69, 0.44);
-        background: var(--surface-hover);
-        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.04);
-        transform: translateY(-4px);
-      }
-
-      .station-card.is-playing {
-        animation: playing-card 2.4s ease-in-out infinite;
-      }
-
-      .station-logo,
-      .player-art {
-        border-radius: 10px;
-        border-color: var(--line-strong);
-        background: linear-gradient(145deg, #25292d, #131518);
-      }
-
-      .station-actions .icon-button,
-      .station-actions .play-button {
-        border-color: var(--line-strong);
-      }
-
-      .icon-button:hover,
-      .icon-button.is-favorite,
-      .play-button:hover {
-        color: var(--signal);
-        border-color: rgba(255, 93, 69, 0.48);
-      }
-
-      .play-button.is-playing,
-      .retry-button,
-      .player-main-button {
-        background: var(--signal) !important;
-        color: #17100e !important;
-      }
-
-      .player {
-        bottom: 14px;
-        border: 1px solid var(--line-strong);
-        border-radius: 16px;
-        background: rgba(14, 16, 18, 0.94);
-        box-shadow: 0 20px 54px rgba(0, 0, 0, 0.46);
-        backdrop-filter: blur(24px);
-      }
-
-      .player-main-button.is-playing {
-        box-shadow: 0 0 0 6px var(--signal-soft), 0 0 28px rgba(255, 93, 69, 0.36);
-      }
-
-      .signal-meter.is-playing span {
-        background: var(--signal);
-      }
-
-      .volume {
-        accent-color: var(--signal);
-      }
-
-      .language-screen {
-        background:
-          radial-gradient(circle at 50% 0%, rgba(185, 216, 232, 0.09), transparent 28rem),
-          linear-gradient(145deg, rgba(9, 10, 12, 0.98), rgba(12, 14, 16, 0.98));
-      }
-
-      .language-screen::before,
-      .language-screen::after {
-        position: absolute;
-        border: 1px solid rgba(185, 216, 232, 0.055);
-        border-radius: 50%;
-        pointer-events: none;
-        content: "";
-      }
-
-      .language-screen::before {
-        width: 520px;
-        height: 520px;
-        animation: orbit-float 12s ease-in-out infinite;
-      }
-
-      .language-screen::after {
-        width: 760px;
-        height: 760px;
-        animation: orbit-float 18s ease-in-out infinite reverse;
-      }
-
-      .language-dialog {
-        position: relative;
-        z-index: 1;
-        width: min(1120px, 100%);
-      }
-
-      .language-brand {
-        margin-bottom: 22px;
-        animation: brand-enter 700ms cubic-bezier(.2,.75,.25,1) both;
-      }
-
-      .language-grid {
-        max-height: none;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 10px;
-        overflow: visible;
-      }
-
-      .language-option {
-        position: relative;
-        min-height: 74px;
-        justify-content: center;
-        padding: 12px 18px;
-        border-radius: 12px;
-        border-color: var(--line);
-        background: rgba(24, 26, 29, 0.82);
-        text-align: center;
-        backdrop-filter: blur(14px);
-        overflow: hidden;
-        animation: language-enter 480ms cubic-bezier(.2,.75,.25,1) both;
-        transition: 220ms cubic-bezier(.2,.75,.25,1);
-      }
-
-      .language-option::after {
-        position: absolute;
-        right: 18px;
-        bottom: 0;
-        left: 18px;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, var(--signal), transparent);
-        opacity: 0;
-        transform: scaleX(.2);
-        transition: 220ms ease;
-        content: "";
-      }
-
-      .language-option:hover {
-        border-color: rgba(255, 93, 69, 0.48);
-        background: var(--surface-hover);
-        transform: translateY(-3px) scale(1.012);
-        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
-      }
-
-      .language-option:hover::after {
-        opacity: 1;
-        transform: scaleX(1);
-      }
-
-      .language-name {
-        width: 100%;
-        text-align: center;
-      }
-
-      .language-option:nth-child(5n + 2) { animation-delay: 35ms; }
-      .language-option:nth-child(5n + 3) { animation-delay: 70ms; }
-      .language-option:nth-child(5n + 4) { animation-delay: 105ms; }
-      .language-option:nth-child(5n + 5) { animation-delay: 140ms; }
-
-      @keyframes page-enter {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
-      @keyframes brand-enter {
-        from { opacity: 0; transform: scale(.94); filter: blur(8px); }
-        to { opacity: 1; transform: scale(1); filter: blur(0); }
-      }
-
-      @keyframes language-enter {
-        from { opacity: 0; transform: translateY(18px) scale(.96); filter: blur(5px); }
-        to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-      }
-
-      @keyframes card-orbit {
-        from { opacity: 0; transform: translateY(14px) rotateX(5deg); }
-        to { opacity: 1; transform: translateY(0) rotateX(0); }
-      }
-
-      @keyframes playing-card {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 93, 69, 0); }
-        50% { box-shadow: 0 0 24px rgba(255, 93, 69, 0.09); }
-      }
-
-      @keyframes orbit-float {
-        0%, 100% { transform: translate3d(-8px, 4px, 0) scale(.96) rotate(-2deg); }
-        50% { transform: translate3d(10px, -8px, 0) scale(1.03) rotate(3deg); }
-      }
-
-      @media (max-width: 980px) {
-        .station-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .language-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      }
-
-      @media (max-width: 680px) {
-        .topbar { height: 68px; }
-
-        .topbar {
-          grid-template-columns: 42px minmax(0, 1fr) minmax(140px, 210px);
-          gap: 8px;
-        }
-
-        .topbar > .brand {
-          justify-self: center;
-        }
-
-        .topbar > .brand .brand-mark {
-          display: none;
-        }
-
-        .top-search {
-          width: 100%;
-        }
-        .directory { padding-top: 22px; }
-        .directory-head h2 { font-size: 25px; }
-        .station-list { grid-template-columns: 1fr; }
-        .language-screen { align-content: start; }
-        .language-screen::before { width: 340px; height: 340px; }
-        .language-screen::after { width: 480px; height: 480px; }
-        .language-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          max-height: calc(100dvh - 150px);
-          overflow-y: auto;
-          padding: 2px 4px 18px;
-        }
-        .language-option { min-height: 62px; }
-        .player { right: 8px; bottom: 8px; left: 8px; }
-      }
-
-      @media (max-width: 380px) {
-        .language-grid { grid-template-columns: 1fr; }
-      }
-
     </style>
   </head>
-  <body>
-    <section class="language-screen" id="language-screen" role="dialog" aria-modal="true" aria-labelledby="language-title">
-      <div class="language-dialog">
-        <div class="language-brand" aria-hidden="true">
-          <span class="brand-mark" aria-hidden="true"></span>
+  <body class="choosing">
+    <div class="stage" aria-hidden="true">
+      <div class="beam" style="--x: 22%; --from: 14deg; --to: -6deg; --time: 9s"></div>
+      <div class="beam" style="--x: 52%; --from: -12deg; --to: 10deg; --time: 12s"></div>
+      <div class="beam" style="--x: 80%; --from: 6deg; --to: 24deg; --time: 10s"></div>
+      <canvas id="equalizer"></canvas>
+    </div>
+
+    <section class="shell country-screen" id="country-screen" aria-labelledby="country-title">
+      <div class="hero">
+        <div class="brand">
+          <span class="brand-mark bars" aria-hidden="true"><i></i><i></i><i></i></span>
           radio Kevin
         </div>
-        <h1 class="language-title" id="language-title" hidden></h1>
-        <p class="language-subtitle" hidden></p>
-        <div class="language-grid" id="language-grid"></div>
+        <div class="turntable" aria-hidden="true">
+          <div class="record">
+            <div class="record-label">
+              <svg viewBox="0 0 120 120">
+                <path id="label-path" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0" fill="none" />
+                <text><textPath href="#label-path" textLength="258">RADIO KEVIN • RADIO KEVIN •</textPath></text>
+              </svg>
+            </div>
+          </div>
+          <svg class="tonearm" viewBox="0 0 150 330" fill="none">
+            <circle cx="110" cy="40" r="32" fill="#24183f" stroke="#7c5bc9" stroke-width="2" />
+            <path d="M110 6v170q0 26-18 46l-34 40" stroke="#d9ccf5" stroke-width="8" stroke-linecap="round" />
+            <circle cx="110" cy="40" r="13" fill="#b79bff" />
+            <path d="m66 250-26 32" stroke="#ff6fae" stroke-width="20" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="hero-copy">
+          <h1 class="country-title" id="country-title">Вибери <em>країну</em></h1>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" />
+            </svg>
+            <input id="country-search" type="search" placeholder="Вибери країну" data-i18n-placeholder="chooseCountry" data-i18n-aria="chooseCountry" autocomplete="off" />
+          </label>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="dial" id="dial" aria-hidden="true">
+          <div class="dial-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108 FM</span></div>
+          <div class="dial-needle"></div>
+        </div>
+        <p class="country-status" id="country-status" role="status"></p>
+        <button class="retry-button country-retry" id="country-retry" type="button" hidden data-i18n="tryAgain">Спробувати ще раз</button>
+        <div class="country-grid" id="country-grid"></div>
       </div>
     </section>
 
     <header class="shell topbar">
-      <button class="language-trigger" id="language-trigger" type="button" aria-label="Change language">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
-        </svg>
-      </button>
       <a class="brand" href="#" aria-label="Radio Kevin — на головну" data-i18n-aria="brandHome">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-mark bars" aria-hidden="true"><i></i><i></i><i></i></span>
         radio Kevin
       </a>
       <label class="search top-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <circle cx="10.8" cy="10.8" r="6.8" />
-          <path d="m16 16 4.5 4.5" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" />
         </svg>
-        <input id="top-station-search" type="search" placeholder="Знайти станцію…" data-i18n-placeholder="searchStation" autocomplete="off" />
+        <input id="top-station-search" type="search" placeholder="Знайти станцію…" data-i18n-placeholder="searchStation" data-i18n-aria="searchStation" autocomplete="off" />
       </label>
+      <button class="country-trigger" id="country-trigger" type="button" aria-label="Вибери країну" data-i18n-aria="chooseCountry">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
+        </svg>
+        <span data-i18n="chooseCountry">Вибери країну</span>
+      </button>
     </header>
 
     <main>
       <section class="shell directory" aria-labelledby="directory-title">
         <div class="directory-head">
-          <h2 id="directory-title"><span id="selected-country">Європа та Азія</span></h2>
-          <label class="country-picker">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
-            </svg>
-            <select id="country-select" aria-label="Оберіть країну" data-i18n-aria="chooseCountry">
-              <option value="" data-i18n="loadingCountries">Завантажую країни…</option>
-            </select>
-          </label>
+          <span class="country-flag" id="selected-flag" aria-hidden="true"></span>
+          <h2 id="directory-title"><span id="selected-country"></span></h2>
         </div>
 
-        <div class="toolbar">
-          <div class="filter-tabs" role="group" aria-label="Фільтр радіостанцій" data-i18n-aria="stationFilters">
-            <button class="filter-button" type="button" data-filter="all" aria-pressed="true" data-i18n="allStations">Усі станції</button>
-            <button class="filter-button" type="button" data-filter="favorites" aria-pressed="false" data-i18n="favorites">Обрані</button>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="filter-tabs" role="group" aria-label="Фільтр радіостанцій" data-i18n-aria="stationFilters">
+              <button class="filter-button" type="button" data-filter="all" aria-pressed="true" data-i18n="allStations">Усі станції</button>
+              <button class="filter-button" type="button" data-filter="favorites" aria-pressed="false" data-i18n="favorites">Обрані</button>
+            </div>
+            <label class="country-picker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
+              </svg>
+              <select id="country-select" aria-label="Оберіть країну" data-i18n-aria="chooseCountry">
+                <option value="">Завантажую країни…</option>
+              </select>
+            </label>
           </div>
-        </div>
 
-        <div class="station-list" id="station-list" aria-live="polite"></div>
-        <div class="message" id="message" role="status">
-          <span id="message-text" data-i18n="loadingStations">Завантажуємо станції…</span>
-          <button class="retry-button" id="retry-button" type="button" hidden data-i18n="tryAgain">Спробувати ще раз</button>
+          <div class="station-list" id="station-list" aria-live="polite"></div>
+          <div class="message" id="message" role="status">
+            <span id="message-text" data-i18n="loadingStations">Завантажуємо станції…</span>
+            <button class="retry-button" id="retry-button" type="button" hidden data-i18n="tryAgain">Спробувати ще раз</button>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="player" aria-label="Аудіоплеєр" data-i18n-aria="audioPlayer">
-      <div class="shell player-inner">
-        <div class="player-art" id="player-art" aria-hidden="true">RA</div>
+      <div class="player-inner">
+        <div class="player-art" id="player-art" aria-hidden="true">FM</div>
         <div class="player-info">
-          <p class="player-status" id="player-status" data-i18n="liveEuropeAsia">Прямий ефір · Європа та Азія</p>
+          <p class="player-name" id="player-name">Обери станцію, щоб почати слухати</p>
+          <p class="player-status" id="player-status">Прямий ефір</p>
         </div>
-        <div class="signal-meter" id="signal-meter" role="img" aria-label="Стан ефіру" data-i18n-aria="broadcastStatus" aria-live="polite">
-          <span></span><span></span><span></span><span></span><span></span>
+        <div class="signal-meter bars" id="signal-meter" role="img" aria-label="Стан ефіру">
+          <i></i><i></i><i></i><i></i><i></i>
         </div>
-        <label class="volume-label" aria-label="Гучність" data-i18n-aria="volume">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <label class="volume-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" />
           </svg>
-          <input class="volume" id="volume" type="range" min="0" max="1" step="0.01" value="0.8" />
+          <input class="volume" id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Гучність" data-i18n-aria="volume" />
         </label>
-        <div class="player-action-column">
-          <p class="player-name" id="player-name" data-i18n="pickStation">Обери станцію, щоб почати слухати</p>
-          <button class="player-main-button" id="player-toggle" type="button" aria-label="Відтворити" data-i18n-aria="play" disabled>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-          </button>
-        </div>
+        <button class="player-main-button" id="player-toggle" type="button" aria-label="Відтворити" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        </button>
       </div>
       <audio id="audio-player" preload="none"></audio>
     </footer>
@@ -1983,8 +1301,6 @@
       const favoriteKey = "radio-kevin-favorites";
       const translations = {
         uk: {
-          languageTitle: "Оберіть свою мову",
-          languageSubtitle: "Радіостанції з’являться для країни обраної мови",
           brandHome: "Radio Kevin — на головну",
           chooseCountry: "Вибери країну",
           loadingCountries: "Завантажую країни…",
@@ -2030,8 +1346,6 @@
           liveStatus: (country) => `НАЖИВО${country ? ` · ${country}` : ""}`,
         },
         en: {
-          languageTitle: "Choose your language",
-          languageSubtitle: "Radio stations will open for the country of that language",
           brandHome: "Radio Kevin — home",
           chooseCountry: "Choose a country",
           loadingCountries: "Loading countries…",
@@ -2086,28 +1400,6 @@
         RS: "sr", RU: "ru", SE: "sv", SI: "sl", SK: "sk", UA: "uk", VA: "it",
         XK: "sq", GE: "ka", TR: "tr", AZ: "az",
       };
-      const languageOptions = [
-        ["uk", "Українська"], ["en", "English"], ["de", "Deutsch"],
-        ["fr", "Français"], ["es", "Español"], ["it", "Italiano"],
-        ["pl", "Polski"], ["pt", "Português"], ["nl", "Nederlands"],
-        ["ro", "Română"], ["ru", "Русский"], ["cs", "Čeština"],
-        ["sk", "Slovenčina"], ["sl", "Slovenščina"], ["hr", "Hrvatski"],
-        ["bs", "Bosanski"], ["sr", "Srpski"], ["mk", "Македонски"],
-        ["bg", "Български"], ["el", "Ελληνικά"], ["tr", "Türkçe"],
-        ["az", "Azərbaycan dili"], ["ka", "ქართული"], ["be", "Беларуская"],
-        ["lt", "Lietuvių"], ["lv", "Latviešu"], ["et", "Eesti"],
-        ["fi", "Suomi"], ["sv", "Svenska"], ["nb", "Norsk"],
-        ["da", "Dansk"], ["is", "Íslenska"], ["sq", "Shqip"],
-        ["mt", "Malti"], ["lb", "Lëtzebuergesch"],
-      ];
-      const languageCountries = {
-        uk: "UA", en: "GB", de: "DE", fr: "FR", es: "ES", it: "IT",
-        pl: "PL", pt: "PT", nl: "NL", ro: "RO", ru: "RU", cs: "CZ",
-        sk: "SK", sl: "SI", hr: "HR", bs: "BA", sr: "RS", mk: "MK",
-        bg: "BG", el: "GR", tr: "TR", az: "AZ", ka: "GE", be: "BY",
-        lt: "LT", lv: "LV", et: "EE", fi: "FI", sv: "SE", nb: "NO",
-        da: "DK", is: "IS", sq: "AL", mt: "MT", lb: "LU",
-      };
       const localizedLabels = {
         sq: { stations: "Stacione radio", chooseCountry: "Zgjidhni një shtet", loadingCountries: "Duke ngarkuar shtetet…", loadingStations: "Duke ngarkuar stacionet…", searching: "Duke kërkuar stacione radio…", stationFilters: "Filtro stacionet", allStations: "Të gjitha", favorites: "Të preferuarat", searchStation: "Kërko stacione…", tryAgain: "Provo përsëri", audioPlayer: "Riprodhuesi audio", pickStation: "Zgjidhni një stacion për të dëgjuar", liveEuropeAsia: "Radio drejtpërdrejt", broadcastStatus: "Statusi i transmetimit", volume: "Volumi", play: "Luaj", pause: "Pauzë", live: "DREJTPËRDREJT" },
         de: { stations: "Radiosender", chooseCountry: "Land auswählen", loadingCountries: "Länder werden geladen…", loadingStations: "Sender werden geladen…", searching: "Radiosender werden gesucht…", stationFilters: "Sender filtern", allStations: "Alle Sender", favorites: "Favoriten", searchStation: "Sender suchen…", tryAgain: "Erneut versuchen", audioPlayer: "Audioplayer", pickStation: "Sender zum Anhören auswählen", liveEuropeAsia: "Live-Radio", broadcastStatus: "Sendestatus", volume: "Lautstärke", play: "Abspielen", pause: "Pause", live: "LIVE" },
@@ -2158,15 +1450,21 @@
       } catch (error) {
         console.error("Could not migrate the saved favorites:", error);
       }
-      const languageScreen = document.querySelector("#language-screen");
-      const languageGrid = document.querySelector("#language-grid");
-      const languageTrigger = document.querySelector("#language-trigger");
+      const countryScreen = document.querySelector("#country-screen");
+      const countryGrid = document.querySelector("#country-grid");
+      const countryStatus = document.querySelector("#country-status");
+      const countryRetry = document.querySelector("#country-retry");
+      const countryTrigger = document.querySelector("#country-trigger");
+      const countryTitle = document.querySelector("#country-title");
+      const countrySearch = document.querySelector("#country-search");
+      const selectedFlag = document.querySelector("#selected-flag");
+      const dial = document.querySelector("#dial");
       let countries = [];
       let stations = [];
       let activeFilter = "all";
       let activeStation = null;
       let isPlaying = false;
-      let loadingStations = false;
+      let stationsRequestId = 0;
       let activeStreamUrls = [];
       let activeStreamIndex = -1;
       let playbackRequestId = 0;
@@ -2222,6 +1520,14 @@
         playerStatus.textContent = t(key, ...args);
       }
 
+      function renderCountryTitle() {
+        // Останнє слово заголовка підсвічуємо, якою б мовою він не був.
+        const words = t("chooseCountry").split(" ");
+        const accent = document.createElement("em");
+        accent.textContent = words.pop();
+        countryTitle.replaceChildren(words.length ? `${words.join(" ")} ` : "", accent);
+      }
+
       function applyLanguage() {
         const language = currentLanguage;
         document.documentElement.lang = language;
@@ -2238,9 +1544,10 @@
         if (pendingMessage) {
           messageText.textContent = t(pendingMessage.key, ...pendingMessage.args);
         }
-        if (!activeStation && !pendingMessage) {
-          playerName.textContent = t("pickStation");
-        }
+        playerName.textContent = activeStation
+          ? activeStation.name || t("unknownStation")
+          : t("pickStation");
+        renderCountryTitle();
         setPlayerStatus(playerStatusKey, ...playerStatusArgs);
         renderCountryOptions();
         if (stations.length > 0) {
@@ -2251,6 +1558,14 @@
         updatePlayerButton(isPlaying);
       }
 
+      function getSortedCountries() {
+        return [...countries].sort((first, second) => {
+          if (first.iso_3166_1 === "UA") return -1;
+          if (second.iso_3166_1 === "UA") return 1;
+          return getCountryOptionName(first).localeCompare(getCountryOptionName(second), "en");
+        });
+      }
+
       function renderCountryOptions() {
         const selectedCode = countrySelect.value;
         countrySelect.replaceChildren();
@@ -2259,12 +1574,7 @@
           countrySelect.append(option);
           return;
         }
-        const sortedCountries = [...countries].sort((first, second) => {
-          if (first.iso_3166_1 === "UA") return -1;
-          if (second.iso_3166_1 === "UA") return 1;
-          return getCountryOptionName(first).localeCompare(getCountryOptionName(second), "en");
-        });
-        for (const country of sortedCountries) {
+        for (const country of getSortedCountries()) {
           const option = new Option(
             getCountryOptionName(country),
             country.iso_3166_1,
@@ -2307,7 +1617,7 @@
           (value, character) => (value * 31 + character.charCodeAt(0)) >>> 0,
           7,
         );
-        const hue = seed % 360;
+        const hue = 235 + (seed % 95);
         const fallback = `data:image/svg+xml,${encodeURIComponent(
           `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl(${hue} 48% 27%)"/><stop offset="1" stop-color="hsl(${(hue + 62) % 360} 58% 13%)"/></linearGradient></defs><rect width="96" height="96" rx="14" fill="url(#g)"/><circle cx="48" cy="48" r="31" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/><circle cx="48" cy="48" r="21" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/><path d="M17 51h12l7-15 12 29 10-22 8 8h13" fill="none" stroke="hsl(${(hue + 90) % 360} 90% 78%)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>`,
         )}`;
@@ -2340,37 +1650,23 @@
 
       async function loadCountries() {
         countrySelect.disabled = true;
+        countryRetry.hidden = true;
+        countryStatus.hidden = false;
+        countryStatus.textContent = t("loadingCountries");
         try {
           countries = await fetchJson("/api/countries");
-          countries = countries
-            .filter((country) => country.stationcount > 0);
-          countrySelect.replaceChildren();
-
-          for (const country of countries) {
-            const option = document.createElement("option");
-            option.value = country.iso_3166_1;
-            option.textContent = getCountryName(country);
-            countrySelect.append(option);
-          }
-
-          const preferredCode = languageCountries[currentLanguage] || "GB";
-          const preferredCountry = countries.find((country) => country.iso_3166_1 === preferredCode);
-          if (preferredCountry) {
-            countrySelect.value = preferredCountry.iso_3166_1;
-          } else if (countries[0]) {
-            countrySelect.value = countries[0].iso_3166_1;
-          }
-          applyLanguage();
-          countrySelect.disabled = countries.length === 0;
           if (countries.length === 0) {
-            showTranslatedMessage("noCountries", true);
+            countryStatus.textContent = t("noCountries");
+            countryRetry.hidden = false;
             return;
           }
-          await loadStations();
+          renderCountryOptions();
+          renderCountryGrid();
+          countrySelect.disabled = false;
         } catch (error) {
           console.error("Помилка завантаження країн:", error);
-          countrySelect.replaceChildren(new Option(t("countriesError"), ""));
-          showTranslatedMessage("countriesError", true);
+          countryStatus.textContent = t("countriesError");
+          countryRetry.hidden = false;
         }
       }
 
@@ -2378,22 +1674,25 @@
         const country = countries.find((item) => item.iso_3166_1 === countrySelect.value);
         if (!country) return;
 
-        loadingStations = true;
+        // Відповідь для попередньої країни не повинна замінити станції поточної.
+        const requestId = ++stationsRequestId;
         stations = [];
         selectedCountry.textContent = getCountryName(country);
+        createFlag(selectedFlag, country.iso_3166_1);
         showTranslatedMessage("searching", false, country);
         try {
-          stations = await fetchJson(`/api/stations?countrycode=${encodeURIComponent(country.iso_3166_1)}`);
-          renderStations();
+          const result = await fetchJson(`/api/stations?countrycode=${encodeURIComponent(country.iso_3166_1)}`);
+          if (requestId !== stationsRequestId) return;
+          stations = result;
+          renderStations(true);
         } catch (error) {
+          if (requestId !== stationsRequestId) return;
           console.error(`Помилка завантаження станцій ${country.iso_3166_1}:`, error);
           showTranslatedMessage("stationsError", true);
-        } finally {
-          loadingStations = false;
         }
       }
 
-      function renderStations() {
+      function renderStations(entering = false) {
         const query = searchInput.value.trim().toLocaleLowerCase("uk");
         const visibleStations = stations.filter((station) => {
           const matchesQuery =
@@ -2404,9 +1703,22 @@
           return matchesQuery && (activeFilter !== "favorites" || favorites.has(station.stationuuid));
         });
 
-        stationList.replaceChildren();
-        for (const station of visibleStations) {
-          stationList.append(createStationCard(station));
+        // Список перебудовується при кожній зміні стану, тож повертаємо фокус на ту саму кнопку.
+        const focusKey = stationList.contains(document.activeElement)
+          ? document.activeElement.dataset.focusKey
+          : null;
+        stationList.classList.toggle("is-entering", entering);
+        stationList.replaceChildren(
+          ...visibleStations.map((station, index) => {
+            const card = createStationCard(station);
+            card.style.setProperty("--i", index);
+            return card;
+          }),
+        );
+        if (focusKey) {
+          stationList
+            .querySelector(`[data-focus-key="${CSS.escape(focusKey)}"]`)
+            ?.focus({ preventScroll: true });
         }
 
         if (visibleStations.length === 0) {
@@ -2444,6 +1756,7 @@
         actions.className = "station-actions";
         const favorite = document.createElement("button");
         favorite.type = "button";
+        favorite.dataset.focusKey = `favorite-${station.stationuuid}`;
         favorite.className = `icon-button${favorites.has(station.stationuuid) ? " is-favorite" : ""}`;
         favorite.setAttribute("aria-label", favorites.has(station.stationuuid) ? t("removeFavorite") : t("addFavorite"));
         favorite.setAttribute("aria-pressed", String(favorites.has(station.stationuuid)));
@@ -2453,6 +1766,7 @@
 
         const play = document.createElement("button");
         play.type = "button";
+        play.dataset.focusKey = `play-${station.stationuuid}`;
         const stationIsActive = isCurrentStation && !audio.paused;
         play.className = `play-button${isCurrentStation && isPlaying ? " is-playing" : ""}`;
         play.setAttribute("aria-label", stationIsActive ? t("pauseStation", station.name) : t("listen", station.name));
@@ -2495,6 +1809,7 @@
         activeStreamIndex = -1;
         failedStreamIndexes.clear();
         activeStation = station;
+        document.body.classList.add("has-station");
         isPlaying = false;
         updatePlayerButton(false);
         playerName.textContent = station.name || t("unknownStation");
@@ -2561,6 +1876,7 @@
       }
 
       function updatePlayerButton(isPlaying) {
+        document.body.classList.toggle("is-playing", isPlaying);
         playerToggle.classList.toggle("is-playing", isPlaying);
         signalMeter.classList.toggle("is-playing", isPlaying);
         signalMeter.setAttribute("aria-label", isPlaying ? t("liveState") : t("pausedState"));
@@ -2570,18 +1886,10 @@
           : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
       }
 
-      countrySelect.addEventListener("change", () => {
-        setLanguage(getCountryLanguage(countrySelect.value));
-        loadStations();
-      });
-      searchInput.addEventListener("input", renderStations);
-      retryButton.addEventListener("click", () => {
-        if (countries.length === 0) {
-          loadCountries();
-        } else {
-          loadStations();
-        }
-      });
+      countrySelect.addEventListener("change", () => chooseCountry(countrySelect.value));
+      searchInput.addEventListener("input", () => renderStations());
+      countrySearch.addEventListener("input", filterCountries);
+      retryButton.addEventListener("click", loadStations);
       document.querySelectorAll(".filter-button").forEach((button) => {
         button.addEventListener("click", () => {
           activeFilter = button.dataset.filter;
@@ -2638,45 +1946,201 @@
         }
       });
 
-      function renderLanguageOptions(query = "") {
-        languageGrid.replaceChildren();
-        const normalizedQuery = query.trim().toLocaleLowerCase();
-        const visibleLanguages = languageOptions.filter(([language, name]) =>
-          !normalizedQuery ||
-          language.toLocaleLowerCase().includes(normalizedQuery) ||
-          name.toLocaleLowerCase().includes(normalizedQuery)
-        );
-        for (const [language, name] of visibleLanguages) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "language-option";
-          button.innerHTML = `<span class="language-name"></span>`;
-          button.querySelector(".language-name").textContent = name;
-          button.addEventListener("click", () => chooseLanguage(language));
-          languageGrid.append(button);
+      function createFlag(element, countryCode) {
+        element.textContent = countryCode;
+        const image = document.createElement("img");
+        image.alt = "";
+        image.src = `https://flagcdn.com/w160/${countryCode.toLowerCase()}.png`;
+        // Поки прапор не завантажився (або недоступний), видно код країни.
+        image.addEventListener("load", () => {
+          if (element.textContent === countryCode) element.replaceChildren(image);
+        });
+      }
+
+      function getRegionName(country, language) {
+        try {
+          return new Intl.DisplayNames([language], { type: "region" }).of(country.iso_3166_1) || country.name;
+        } catch {
+          return country.name;
         }
       }
 
-      async function chooseLanguage(language) {
-        localStorage.setItem("radio-kevin-language", language);
-        setLanguage(language);
-        languageScreen.hidden = true;
-        await loadCountries();
+      function renderCountryGrid() {
+        countryGrid.replaceChildren();
+        getSortedCountries().forEach((country, index, list) => {
+          const code = country.iso_3166_1;
+          const nativeName = getRegionName(country, getCountryLanguage(code));
+          const englishName = getRegionName(country, "en");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "country-option";
+          button.style.setProperty("--i", Math.min(index, 24));
+          button.dataset.search = [nativeName, englishName, getRegionName(country, "uk"), country.name]
+            .join(" ")
+            .toLocaleLowerCase();
+
+          const flag = document.createElement("span");
+          flag.className = "country-flag";
+          flag.setAttribute("aria-hidden", "true");
+          createFlag(flag, code);
+
+          const names = document.createElement("span");
+          names.className = "country-names";
+          const name = document.createElement("span");
+          name.className = "country-name";
+          name.textContent = nativeName;
+          names.append(name);
+          if (englishName !== nativeName) {
+            const english = document.createElement("span");
+            english.className = "country-english";
+            english.textContent = englishName;
+            names.append(english);
+          }
+
+          const bars = document.createElement("span");
+          bars.className = "bars";
+          bars.setAttribute("aria-hidden", "true");
+          bars.innerHTML = "<i></i><i></i><i></i><i></i>";
+
+          button.append(flag, names, bars);
+          const tune = () => dial.style.setProperty("--tune", index / Math.max(list.length - 1, 1));
+          button.addEventListener("pointerenter", tune);
+          button.addEventListener("focus", tune);
+          button.addEventListener("click", () => chooseCountry(code));
+          countryGrid.append(button);
+        });
+        filterCountries();
       }
 
-      applyLanguage();
-      renderLanguageOptions();
-      languageTrigger.addEventListener("click", () => {
-        renderLanguageOptions();
-        languageScreen.hidden = false;
+      function filterCountries() {
+        if (countries.length === 0) return;
+        const query = countrySearch.value.trim().toLocaleLowerCase();
+        let found = 0;
+        for (const button of countryGrid.children) {
+          button.hidden = !button.dataset.search.includes(query);
+          if (!button.hidden) found += 1;
+        }
+        countryStatus.hidden = found > 0;
+        if (found === 0) countryStatus.textContent = t("noResults");
+      }
+
+      function chooseCountry(countryCode) {
+        const language = getCountryLanguage(countryCode);
+        try {
+          localStorage.setItem("radio-kevin-language", language);
+        } catch (error) {
+          console.error("Не вдалося зберегти мову:", error);
+        }
+        countrySelect.value = countryCode;
+        searchInput.value = "";
+        stations = [];
+        setLanguage(language);
+        countryScreen.hidden = true;
+        document.body.classList.remove("choosing");
+        scrollTo(0, 0);
+        void loadStations();
+      }
+
+      function openCountryScreen() {
+        countrySearch.value = "";
+        filterCountries();
+        countryScreen.hidden = false;
+        document.body.classList.add("choosing");
+        scrollTo(0, 0);
+      }
+
+      countryTrigger.addEventListener("click", openCountryScreen);
+      document.querySelector(".topbar .brand").addEventListener("click", (event) => {
+        event.preventDefault();
+        openCountryScreen();
+      });
+      countryRetry.addEventListener("click", loadCountries);
+
+      let savedLanguage = null;
+      try {
+        savedLanguage = localStorage.getItem("radio-kevin-language");
+      } catch (error) {
+        console.error("Не вдалося прочитати мову:", error);
+      }
+      setLanguage(Object.values(countryLanguages).includes(savedLanguage) ? savedLanguage : "uk");
+      void loadCountries();
+
+      // Світлова пляма на картці під курсором.
+      document.addEventListener("pointermove", (event) => {
+        const card = event.target.closest?.(".country-option, .station-card");
+        if (!card) return;
+        const box = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${event.clientX - box.left}px`);
+        card.style.setProperty("--my", `${event.clientY - box.top}px`);
       });
 
-      const savedLanguage = localStorage.getItem("radio-kevin-language");
-      if (savedLanguage && languageCountries[savedLanguage]) {
-        setLanguage(savedLanguage);
-        void loadCountries();
+      // Фоновий еквалайзер. Це імітація: потоки станцій не дозволяють читати звук (CORS).
+      function startEqualizer() {
+        const canvas = document.querySelector("#equalizer");
+        const context = canvas.getContext("2d");
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const step = 18;
+        let width = 0;
+        let height = 0;
+        let gradient;
+        let pointerX = -1000;
+        let energy = 0.35;
+        let levels = [];
+
+        function draw(time) {
+          const seconds = time / 1000;
+          energy += ((isPlaying ? 1 : 0.35) - energy) * 0.04;
+          context.clearRect(0, 0, width, height);
+          context.fillStyle = gradient;
+          context.beginPath();
+          for (let index = 0; index < levels.length; index += 1) {
+            const wave =
+              0.5 +
+              0.22 * Math.sin(seconds * 1.7 + index * 0.34) +
+              0.16 * Math.sin(seconds * 3.1 - index * 0.71) +
+              0.12 * Math.sin(seconds * 5.3 + index * 1.93);
+            const distance = (index * step - pointerX) / 110;
+            const target = Math.min(1, wave * energy * 0.75 + 0.45 * Math.exp(-distance * distance));
+            levels[index] += (target - levels[index]) * 0.14;
+            const barHeight = Math.max(4, levels[index] * height);
+            context.roundRect(index * step, height - barHeight, step - 7, barHeight + 6, 5);
+          }
+          context.fill();
+        }
+
+        function resize() {
+          const ratio = Math.min(devicePixelRatio || 1, 2);
+          width = canvas.clientWidth;
+          height = canvas.clientHeight;
+          canvas.width = width * ratio;
+          canvas.height = height * ratio;
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
+          gradient = context.createLinearGradient(0, 0, 0, height);
+          gradient.addColorStop(0, "#ff6fae");
+          gradient.addColorStop(0.45, "#8b5cf6");
+          gradient.addColorStop(1, "rgba(76, 29, 149, 0.25)");
+          levels = Array.from({ length: Math.ceil(width / step) }, (_, index) => levels[index] ?? 0.2);
+          draw(performance.now());
+        }
+
+        function loop(time) {
+          if (reducedMotion.matches) return;
+          draw(time);
+          requestAnimationFrame(loop);
+        }
+
+        addEventListener("resize", resize);
+        addEventListener("pointermove", (event) => {
+          if (event.pointerType === "mouse") pointerX = event.clientX;
+        });
+        document.documentElement.addEventListener("pointerleave", () => {
+          pointerX = -1000;
+        });
+        reducedMotion.addEventListener("change", () => requestAnimationFrame(loop));
+        resize();
+        requestAnimationFrame(loop);
       }
-      languageScreen.hidden = false;
+      startEqualizer();
     </script>
   </body>
 </html>
