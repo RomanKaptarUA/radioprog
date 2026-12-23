@@ -1618,11 +1618,74 @@
         return image;
       }
 
-      async function fetchJson(url) {
-        const response = await fetch(url);
-        const result = await response.json();
-        if (!response.ok) {
-          throw new Error(result.error || `Помилка запиту: ${response.status}`);
+      // Сайт статичний, тому дані беремо напряму з Radio Browser; другий сервер — резервний.
+      const apiHosts = ["https://de1.api.radio-browser.info", "https://fi1.api.radio-browser.info"];
+      const apiCache = new Map();
+      const apiCacheDuration = 5 * 60 * 1000;
+
+      async function fetchRadioData(pathname) {
+        const cached = apiCache.get(pathname);
+        if (cached && cached.expiresAt > Date.now()) return cached.data;
+
+        let lastError;
+        for (const host of apiHosts) {
+          try {
+            const response = await fetch(`${host}${pathname}`, { signal: AbortSignal.timeout(10000) });
+            if (!response.ok) throw new Error(`Radio Browser API: HTTP ${response.status}`);
+            const data = await response.json();
+            apiCache.set(pathname, { data, expiresAt: Date.now() + apiCacheDuration });
+            return data;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        throw lastError;
+      }
+
+      async function fetchCountries() {
+        const allCountries = await fetchRadioData("/json/countries?order=stationcount&reverse=true");
+        return allCountries.filter(
+          (country) => Object.hasOwn(countryLanguages, country.iso_3166_1) && country.stationcount > 0,
+        );
+      }
+
+      function normalizeStreamUrl(value) {
+        try {
+          const streamUrl = new URL(value);
+          if (streamUrl.protocol !== "http:" && streamUrl.protocol !== "https:") return null;
+          streamUrl.hash = "";
+          return streamUrl.href;
+        } catch {
+          return null;
+        }
+      }
+
+      // До 24 найпопулярніших станцій без повторів за назвою чи потоком.
+      async function fetchStations(countryCode) {
+        const allStations = await fetchRadioData(
+          `/json/stations/bycountrycodeexact/${encodeURIComponent(countryCode)}` +
+            "?limit=100&order=clickcount&reverse=true&hidebroken=true",
+        );
+        const result = [];
+        const seenNames = new Set();
+        const seenStreams = new Set();
+        for (const station of allStations) {
+          const streamUrls = [station.url_resolved, station.url].map(normalizeStreamUrl).filter(Boolean);
+          if (streamUrls.length === 0) continue;
+
+          const normalizedName = (station.name || "")
+            .normalize("NFKC")
+            .toLocaleLowerCase()
+            .replace(/[\p{P}\p{S}\s]+/gu, "");
+          if (
+            (normalizedName && seenNames.has(normalizedName)) ||
+            streamUrls.some((streamUrl) => seenStreams.has(streamUrl))
+          ) continue;
+
+          if (normalizedName) seenNames.add(normalizedName);
+          streamUrls.forEach((streamUrl) => seenStreams.add(streamUrl));
+          result.push(station);
+          if (result.length === 24) break;
         }
         return result;
       }
@@ -1633,7 +1696,7 @@
         countryStatus.hidden = false;
         countryStatus.textContent = t("loadingCountries");
         try {
-          countries = await fetchJson("/api/countries");
+          countries = await fetchCountries();
           if (countries.length === 0) {
             countryStatus.textContent = t("noCountries");
             countryRetry.hidden = false;
@@ -1660,7 +1723,7 @@
         createFlag(selectedFlag, country.iso_3166_1);
         showTranslatedMessage("searching", false, country);
         try {
-          const result = await fetchJson(`/api/stations?countrycode=${encodeURIComponent(country.iso_3166_1)}`);
+          const result = await fetchStations(country.iso_3166_1);
           if (requestId !== stationsRequestId) return;
           stations = result;
           renderStations(true);
